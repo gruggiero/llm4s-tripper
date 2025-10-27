@@ -1,0 +1,22 @@
+{
+	"folders": [
+		{
+			"path": "../../business4s/workflows4s"
+		},
+		{
+			"path": "../../llm4s/llm4s"
+		},
+		{
+			"path": "../../embabel/tripper"
+		},
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"files.watcherExclude": {
+			"**/target": true
+		},
+		"java.compile.nullAnalysis.mode": "automatic"
+	}
+}

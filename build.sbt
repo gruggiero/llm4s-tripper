@@ -1,0 +1,62 @@
+ThisBuild / version := "0.1.0-SNAPSHOT"
+ThisBuild / scalaVersion := "3.7.3"
+ThisBuild / organization := "io.github.llm4s"
+
+lazy val  `llm4s-tripper`: Project = (project in file("."))
+  .dependsOn(
+    ProjectRef(file("../../business4s/workflows4s"), "workflows4s-core"),
+    ProjectRef(file("../../llm4s/llm4s"), "root")
+  )
+  .settings(
+    name := "llm4s-tripper",
+    libraryDependencies ++= Seq(
+      // LLM4s - using published version
+      //"org.llm4s" %% "llmconnect" % "0.1.1",
+      
+      // Cats Effect
+      "org.typelevel" %% "cats-effect" % "3.6.3",
+      "org.typelevel" %% "cats-core" % "2.12.0",
+      
+      // FS2 for streaming
+      "co.fs2" %% "fs2-core" % "3.11.0",
+      "co.fs2" %% "fs2-io" % "3.11.0",
+      
+      // HTTP client
+      "org.http4s" %% "http4s-ember-client" % "0.23.31",
+      "org.http4s" %% "http4s-circe" % "0.23.31",
+      "org.http4s" %% "http4s-dsl" % "0.23.31",
+      
+      // JSON
+      "io.circe" %% "circe-core" % "0.14.10",
+      "io.circe" %% "circe-generic" % "0.14.10",
+      "io.circe" %% "circe-parser" % "0.14.10",
+      
+      // Configuration
+      "com.github.pureconfig" %% "pureconfig-core" % "0.17.8",
+      "com.github.pureconfig" %% "pureconfig-cats-effect" % "0.17.8",
+      
+      // Logging
+      "org.typelevel" %% "log4cats-slf4j" % "2.7.0",
+      "ch.qos.logback" % "logback-classic" % "1.5.15",
+      
+      // Testing
+      "org.scalatest" %% "scalatest" % "3.2.19" % Test,
+      "org.typelevel" %% "cats-effect-testing-scalatest" % "1.5.0" % Test,
+      "org.scalamock" %% "scalamock" % "6.0.0" % Test
+    ),
+    scalacOptions ++= Seq(
+      "-encoding", "UTF-8",
+      "-feature",
+      "-unchecked",
+      "-deprecation",
+      "-Xfatal-warnings",
+      "-Wunused:all",
+      "-Wvalue-discard",
+      "-Wnonunit-statement"
+    ),
+    // Relax warnings for test code
+    Test / scalacOptions --= Seq(
+      "-Wnonunit-statement",
+      "-Wvalue-discard"
+    )
+  )
