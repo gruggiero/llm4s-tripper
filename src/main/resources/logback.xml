@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
+    <!-- Console appender with structured pattern for development -->
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
 
-    <logger name="io.github.llm4s" level="DEBUG"/>
+    <!-- Component-specific logger levels -->
+    <logger name="io.github.llm4s.tripper" level="DEBUG"/>
+    <logger name="io.github.llm4s.tripper.workflow" level="INFO"/>
+    <logger name="io.github.llm4s.tripper.llm" level="INFO"/>
+    <logger name="io.github.llm4s.tripper.config" level="INFO"/>
+    
+    <!-- External dependencies -->
     <logger name="org.http4s" level="INFO"/>
     <logger name="cats.effect" level="INFO"/>
+    <logger name="org.llm4s" level="INFO"/>
 
+    <!-- Root logger -->
     <root level="INFO">
         <appender-ref ref="STDOUT"/>
     </root>
