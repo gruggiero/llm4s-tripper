@@ -210,7 +210,7 @@ class TravelPlanningWorkflowContextSpec extends AnyFreeSpec with Matchers {
 
       "WorkflowReset event" - {
         "should reset state while preserving workflow ID and start time" in {
-          val fullState = TravelPlanningWorkflowContext.State(
+          val fullState = TravelPlanningWorkflowContext.TravelPlanningState(
             workflowId = testWorkflowId,
             startTime = testStartTime,
             travelBrief = Some(testTravelBrief),

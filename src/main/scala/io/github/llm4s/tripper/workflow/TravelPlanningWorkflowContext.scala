@@ -14,7 +14,7 @@ object TravelPlanningWorkflowContext extends WorkflowContext { ctx =>
    * Comprehensive state representing the travel planning workflow.
    * Uses Option types to represent progressive state building throughout the workflow.
    */
-  final case class State(
+  final case class TravelPlanningState(
     // Workflow metadata for observability and debugging
     workflowId: String,
     startTime: LocalDateTime,
@@ -33,6 +33,9 @@ object TravelPlanningWorkflowContext extends WorkflowContext { ctx =>
     errors: List[String],
     completed: Boolean
   )
+
+  // Type alias for workflows4s compatibility
+  type State = TravelPlanningState
 
   /**
    * Events that drive state transitions in the travel planning workflow.
@@ -93,7 +96,7 @@ object TravelPlanningWorkflowContext extends WorkflowContext { ctx =>
    * Create an initial state for a new workflow.
    */
   def initialState(workflowId: String): State = {
-    State(
+    TravelPlanningState(
       workflowId = workflowId,
       startTime = LocalDateTime.now(),
       travelBrief = None,
