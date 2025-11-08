@@ -22,10 +22,13 @@ object LLMClientFactory {
   ): IO[LLMClient] = {
     IO.delay {
       // Validate persona configuration before creating client
-      require(personaConfig.role.nonEmpty, "Persona role cannot be empty")
-      require(personaConfig.goal.nonEmpty, "Persona goal cannot be empty")
-      require(personaConfig.backstory.nonEmpty, "Persona backstory cannot be empty")
-      
+      if (personaConfig.role.isEmpty || personaConfig.goal.isEmpty || personaConfig.backstory.isEmpty) {
+        throw new LLMClientCreationError(
+          "Invalid persona configuration: role, goal, and backstory must be non-empty",
+          new IllegalArgumentException("invalid-persona-config")
+        )
+      }
+
       val provider: LLMProvider = mapProviderString(modelConfig.provider)
       val config: ProviderConfig = createProviderConfig(modelConfig)
       LLM.client(provider, config)
@@ -94,8 +97,9 @@ object LLMClientFactory {
     try {
       OpenAIConfig.fromEnv(modelConfig.model)
     } catch {
-      case e: IllegalArgumentException => 
-        throw new LLMClientCreationError(s"Failed to create OpenAI config: ${e.getMessage}", e)
+      case e: IllegalArgumentException =>
+        // Sanitize details to avoid leaking env var names/values while preserving original cause
+        throw new LLMClientCreationError("Failed to create OpenAI config due to missing or invalid environment configuration", e)
     }
   }
 
