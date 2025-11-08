@@ -58,5 +58,7 @@ lazy val  `llm4s-tripper`: Project = (project in file("."))
     Test / scalacOptions --= Seq(
       "-Wnonunit-statement",
       "-Wvalue-discard"
-    )
+    ),
+    // Suppress ScalaTest infix operator warnings for tests
+    Test / scalacOptions += "-Wconf:msg=Alphanumeric method.*infix:s"
   )
