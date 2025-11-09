@@ -214,6 +214,7 @@ class TravelPlanningWorkflowContextSpec extends AnyFreeSpec with Matchers {
             workflowId = testWorkflowId,
             startTime = testStartTime,
             travelBrief = Some(testTravelBrief),
+            travelers = List.empty,
             itineraryIdeas = Some(testItineraryIdeas),
             poiFindings = Some(testPOIFindings),
             proposedPlan = Some(testProposedPlan),

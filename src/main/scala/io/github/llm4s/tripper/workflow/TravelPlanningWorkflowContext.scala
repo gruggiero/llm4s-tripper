@@ -21,6 +21,7 @@ object TravelPlanningWorkflowContext extends WorkflowContext { ctx =>
     
     // Input data
     travelBrief: Option[TravelBrief],
+    travelers: List[Traveler],
     
     // Progressive workflow data
     itineraryIdeas: Option[ItineraryIdeas],
@@ -100,6 +101,7 @@ object TravelPlanningWorkflowContext extends WorkflowContext { ctx =>
       workflowId = workflowId,
       startTime = LocalDateTime.now(),
       travelBrief = None,
+      travelers = List.empty,
       itineraryIdeas = None,
       poiFindings = None,
       proposedPlan = None,

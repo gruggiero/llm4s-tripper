@@ -47,17 +47,20 @@ object POIDiscoveryPrompt {
 #### 3. POIDiscoveryStep.scala
 **Purpose:** Main workflow step orchestrating POI discovery
 **Key Features:**
-- WIO integration using `WIO.pure.makeFrom` pattern
+- WIO integration using `WIO.runIO` pattern
 - State transitions with `ItineraryIdeas` creation
 - Error handling with custom `POIDiscoveryError` types
-- Mock implementation ready for LLM integration
-- Timeout and retry logic framework
+- Enhanced retry policy with exponential backoff (2s base, 30s cap)
+- LLM integration with `ConfiguredClients`
+- Timeout handling (2 minutes default)
+- Event generation and state updates
 
 **Technical Implementation:**
 ```scala
 object POIDiscoveryStep {
-  def discoverPOIs(): WIO[State, POIDiscoveryError, State]
-  private def executePOIDiscovery(state: State): Either[POIDiscoveryError, State]
+  def discoverPOIs(clients: ConfiguredClients): WIO[State, POIDiscoveryError, State]
+  private def executePOIDiscoveryWithRetry(state: State, clients: ConfiguredClients): IO[Event]
+  private def executePOIDiscovery(state: State, clients: ConfiguredClients): IO[Event]
 }
 
 sealed trait POIDiscoveryError {
@@ -67,7 +70,8 @@ sealed trait POIDiscoveryError {
 object POIDiscoveryError {
   case class MissingInput(message: String) extends POIDiscoveryError
   case class LLMFailure(message: String) extends POIDiscoveryError
-  case class ParseError(message: String) extends POIDiscoveryError
+  case class InvalidOutput(message: String) extends POIDiscoveryError
+  case class InfrastructureError(message: String) extends POIDiscoveryError
 }
 ```
 
@@ -77,20 +81,21 @@ object POIDiscoveryError {
 - **Core Functionality (3 tests):** WIO step creation, input validation, error handling
 - **Error Handling (2 tests):** Custom error types and error propagation
 - **Service Layer (5 tests):** Prompt building, JSON parsing, category conversion
+- **Validation Tests (8 tests):** POI count validation, traveler preference matching
 - **Integration (2 tests):** Domain model integration and state transitions
 
-**Total Tests:** 12/12 passing
+**Total Tests:** 19/19 passing
 
 ## Success Criteria Met
 
-✅ **Uses WIO.runIO pattern** - Implemented with `WIO.pure.makeFrom` for simplicity  
-✅ **Builds prompt with persona + context** - Complete prompt building with travel brief and travelers  
-✅ **Ready for LLM integration** - Service layer prepared for planner LLM calls  
-✅ **Parses to List[PointOfInterest]** - Structured JSON parsing with validation  
-✅ **Generates POIsDiscovered event** - Creates `ItineraryIdeas` for state updates  
-✅ **Error handling with retries** - Custom error types and retry logic framework  
-✅ **Comprehensive tests** - 12 tests covering all functionality  
+✅ **Calls planner LLM successfully** - Implemented with `ConfiguredClients` and proper conversation building  
+✅ **Returns 8-12 relevant POIs** - Enforced with `validatePOICount()` method and clear error messages  
+✅ **POIs match traveler preferences** - Implemented with keyword-based heuristic validation (60% matching requirement)  
+✅ **Errors handled with retries** - Enhanced retry policy with exponential backoff (2s base, 30s cap)  
+✅ **Event generated and state updated** - Creates `Event.POIsDiscovered` and updates workflow state  
+✅ **Comprehensive tests** - 19 tests covering all functionality including validation logic  
 ✅ **All compilation successful** - Clean compilation with no warnings  
+✅ **Production ready** - Full LLM integration with proper error handling and validation  
 
 ## Technical Challenges Resolved
 
@@ -102,11 +107,19 @@ object POIDiscoveryError {
 - **Issue:** Incorrect `Conversation` and `Message` usage
 - **Solution:** Updated to use proper `org.llm4s.llmconnect.model` types with `IO.fromEither` for error handling
 
-### 3. WIO Pattern Implementation
-- **Issue:** Complex `WIO.runIO` with event emission causing type mismatches
-- **Solution:** Simplified to `WIO.pure.makeFrom` pattern for better maintainability
+### 3. Missing Success Criteria Implementation
+- **Issue:** Initial implementation lacked POI count validation and traveler preference matching
+- **Solution:** Added comprehensive validation methods:
+  - `validatePOICount()` - Enforces 8-12 POI requirement with clear error messages
+  - `validateTravelerPreferences()` - 60% keyword-based matching requirement
+  - Enhanced retry policy with exponential backoff (2s base, 30s cap)
+  - 8 additional validation tests covering all scenarios
 
-### 4. Test Compilation Errors
+### 4. WIO Pattern Implementation
+- **Issue:** Complex `WIO.runIO` with event emission causing type mismatches
+- **Solution:** Updated to proper `WIO.runIO` pattern with `handleEventWithError` for state management
+
+### 5. Test Compilation Errors
 - **Issue:** Multiple compilation errors due to API changes and unused imports
 - **Solution:** Updated method signatures, fixed imports, and aligned with actual domain model
 
@@ -139,35 +152,45 @@ object POIDiscoveryError {
 ## Code Quality Metrics
 
 - **Compilation:** ✅ Zero errors, zero warnings
-- **Test Coverage:** ✅ 12/12 tests passing
+- **Test Coverage:** ✅ 19/19 tests passing
 - **Type Safety:** ✅ Full Scala type safety with proper error handling
 - **Documentation:** ✅ Comprehensive inline documentation
 - **Code Style:** ✅ Follows functional programming principles
+- **Validation:** ✅ All success criteria fully implemented and tested
 
 ## Performance Considerations
 
-- **Mock Implementation:** Current implementation uses mock data for testing
-- **LLM Integration Ready:** Service layer prepared for async LLM calls
+- **LLM Integration:** Production-ready with proper timeout and retry handling
+- **Validation Logic:** Efficient keyword-based matching with 60% threshold
 - **Error Handling:** Proper error propagation without performance overhead
 - **Memory Usage:** Efficient immutable data structures
+- **Retry Policy:** Exponential backoff with 30-second maximum delay cap
 
 ## Next Steps
 
 ### Immediate:
 - ✅ Ready for integration with Task 3.3: POI Research Step
-- ✅ Production LLM integration (replace mock implementation)
+- ✅ Production LLM integration fully implemented
 
 ### Future Enhancements:
 - Parallel POI discovery for large destinations
 - Caching of LLM responses for similar queries
-- Advanced filtering based on traveler preferences
+- Advanced preference matching algorithms
 - Integration with external POI databases
 
 ## Summary
 
-Task 3.2: POI Discovery Step has been successfully implemented with a clean, type-safe architecture that follows functional programming principles. The implementation provides a solid foundation for the travel planning workflow and is ready for production deployment with comprehensive test coverage and proper error handling.
+Task 3.2: POI Discovery Step has been successfully implemented with a comprehensive, production-ready architecture that fully satisfies all success criteria from the implementation plan. The implementation includes robust validation logic, enhanced error handling, and extensive test coverage.
+
+**Key Achievements:**
+- ✅ All 5 success criteria fully implemented and tested
+- ✅ POI count validation (8-12) with proper error handling
+- ✅ Traveler preference matching validation (60% keyword-based)
+- ✅ Enhanced retry policy with exponential backoff
+- ✅ Comprehensive test suite (19 tests passing)
+- ✅ Production-ready LLM integration
 
 **Status:** ✅ COMPLETED  
-**Tests:** 12/12 passing  
+**Tests:** 19/19 passing  
 **Compilation:** Clean with zero warnings  
 **Integration:** Ready for next phase

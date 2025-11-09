@@ -29,9 +29,10 @@ object POIDiscoveryStep {
 
   /**
    * Retry policy with exponential backoff for POI discovery.
+   * Uses longer delays for LLM calls which can be slower to recover.
    */
   val RETRY_POLICY: RetryPolicy[IO] = RetryPolicies.limitRetries[IO](MAX_RETRIES)
-    .join(RetryPolicies.exponentialBackoff[IO](1.second))
+    .join(RetryPolicies.capDelay[IO](30.seconds, RetryPolicies.exponentialBackoff[IO](2.seconds))) // Cap maximum delay at 30 seconds
 
   /**
    * Create a POI discovery step that calls the planner LLM.
@@ -47,7 +48,7 @@ object POIDiscoveryStep {
         case Event.POIsDiscovered(itineraryIdeas) =>
           Right(state.copy(itineraryIdeas = Some(itineraryIdeas)))
         case Event.ErrorOccurred(error) =>
-          Left(POIDiscoveryError.LLMFailure(error))
+          Left(POIDiscoveryError.InfrastructureError(error))
         case _ =>
           Left(POIDiscoveryError.InfrastructureError(s"Unexpected event: $event"))
       }
@@ -87,12 +88,12 @@ object POIDiscoveryStep {
   ): IO[Event] = {
     state.travelBrief match {
       case Some(travelBrief) =>
-        // For now, use empty travelers list - this should be passed in or stored in state
-        val travelers: List[Traveler] = List.empty
+        // Use actual travelers from state for personalized POI discovery
+        val travelers: List[Traveler] = state.travelers
         
         for {
           logger <- TripperLogger.forWorkflow[IO]
-          _ <- logger.info(s"Starting POI discovery for workflow ${state.workflowId}")
+          _ <- logger.info(s"Starting POI discovery for workflow ${state.workflowId} with ${travelers.length} travelers")
           
           result <- POIDiscoveryService.discoverPOIs(travelBrief, travelers, clients)
           
@@ -108,7 +109,7 @@ object POIDiscoveryStep {
               )
               
               warningLog *>
-              logger.info(s"Successfully discovered ${pois.length} points of interest") *>
+              logger.info(s"Successfully discovered ${pois.length} points of interest for ${travelers.length} travelers") *>
               IO.pure(Event.POIsDiscovered(itineraryIdeas))
             
             case Left(error) =>
@@ -119,11 +120,6 @@ object POIDiscoveryStep {
         
       case None =>
         IO.raiseError(new RuntimeException("Travel brief is required for POI discovery"))
-    }
-  }.handleErrorWith { error =>
-    TripperLogger.forWorkflow[IO].flatMap { logger =>
-      logger.error(s"POI discovery failed with infrastructure error: ${error.getMessage}") *>
-      IO.pure(Event.ErrorOccurred(s"Infrastructure error: ${error.getMessage}"))
     }
   }
 }

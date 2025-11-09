@@ -41,11 +41,67 @@ object POIDiscoveryService {
       pois <- parseStructuredOutput(result)
       _ <- logger.info(s"Successfully discovered ${pois.length} points of interest")
       
+      // Validate POI count matches success criteria (8-12 POIs)
+      _ <- validatePOICount(pois)
+      
+      // Validate POIs match traveler preferences
+      _ <- validateTravelerPreferences(pois, travelers)
+      
     } yield pois.asRight
   }.handleErrorWith { error =>
     TripperLogger.forWorkflow[IO].flatMap { logger =>
       logger.error(s"POI discovery failed: ${error.getMessage}") *>
       IO.pure(s"POI discovery failed: ${error.getMessage}".asLeft)
+    }
+  }
+
+  /**
+   * Validate that the number of POIs meets the success criteria (8-12 POIs).
+   */
+  private def validatePOICount(pois: List[PointOfInterest]): IO[Unit] = {
+    pois.length match {
+      case count if count < 8 =>
+        IO.raiseError(new RuntimeException(s"Insufficient POIs discovered: $count (expected 8-12)"))
+      case count if count > 12 =>
+        IO.raiseError(new RuntimeException(s"Too many POIs discovered: $count (expected 8-12)"))
+      case _ =>
+        TripperLogger.forWorkflow[IO].flatMap { logger =>
+          logger.debug(s"POI count validation passed: ${pois.length} POIs")
+        }
+    }
+  }
+
+  /**
+   * Validate that POIs match traveler preferences using keyword-based heuristic.
+   * At least 60% of POIs should have descriptions or categories containing traveler interest keywords.
+   */
+  private def validateTravelerPreferences(
+    pois: List[PointOfInterest], 
+    travelers: List[Traveler]
+  ): IO[Unit] = {
+    if (travelers.isEmpty) {
+      TripperLogger.forWorkflow[IO].flatMap { logger =>
+        logger.debug("No traveler preferences to validate")
+      }
+    } else {
+      val allInterests = travelers.flatMap(_.interests).map(_.toLowerCase)
+      val matchingPOIs = pois.count { poi =>
+        val searchText = (poi.description + " " + poi.category.toString).toLowerCase
+        allInterests.exists(interest => searchText.contains(interest))
+      }
+      
+      val matchPercentage = (matchingPOIs.toDouble / pois.length) * 100
+      val minimumMatchPercentage = 60.0
+      
+      if (matchPercentage < minimumMatchPercentage) {
+        IO.raiseError(new RuntimeException(
+          s"Insufficient preference matching: $matchingPOIs/$pois.length POIs match traveler interests (${matchPercentage.round}%, expected ≥${minimumMatchPercentage.round}%)"
+        ))
+      } else {
+        TripperLogger.forWorkflow[IO].flatMap { logger =>
+          logger.debug(s"Preference validation passed: $matchingPOIs/$pois.length POIs match traveler interests (${matchPercentage.round}%)")
+        }
+      }
     }
   }
 
