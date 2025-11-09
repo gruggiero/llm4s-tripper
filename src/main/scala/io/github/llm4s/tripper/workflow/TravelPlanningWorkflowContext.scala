@@ -46,10 +46,10 @@ object TravelPlanningWorkflowContext extends WorkflowContext { ctx =>
   object Event {
     
     /**
-     * User has confirmed and submitted their travel brief.
-     * This is the initial event that starts the workflow.
+     * User has responded to their travel brief confirmation.
+     * This event captures the user's decision (confirm or reject).
      */
-    final case class UserConfirmed(travelBrief: TravelBrief) extends Event
+    final case class UserConfirmed(travelBrief: TravelBrief, confirmed: Boolean) extends Event
 
     /**
      * POI discovery phase completed with itinerary ideas.
@@ -116,47 +116,124 @@ object TravelPlanningWorkflowContext extends WorkflowContext { ctx =>
    */
   def applyEvent(state: State, event: Event): State = {
     event match {
-      case Event.UserConfirmed(brief) =>
-        state.copy(
-          travelBrief = Some(brief),
-          errors = List.empty // Clear errors on new user input
-        )
+      case Event.UserConfirmed(brief, confirmed) =>
+        if (confirmed) {
+          state.copy(
+            workflowId = state.workflowId,
+            startTime = state.startTime,
+            travelBrief = Some(brief),
+            itineraryIdeas = state.itineraryIdeas,
+            poiFindings = state.poiFindings,
+            proposedPlan = state.proposedPlan,
+            accommodations = state.accommodations,
+            finalPlan = state.finalPlan,
+            errors = List.empty // Clear errors on new user input
+          )
+        } else {
+          state.copy(
+            workflowId = state.workflowId,
+            startTime = state.startTime,
+            travelBrief = state.travelBrief,
+            itineraryIdeas = state.itineraryIdeas,
+            poiFindings = state.poiFindings,
+            proposedPlan = state.proposedPlan,
+            accommodations = state.accommodations,
+            finalPlan = state.finalPlan,
+            errors = List("User rejected confirmation") ++ state.errors
+          )
+        }
 
       case Event.POIsDiscovered(ideas) =>
         state.copy(
-          itineraryIdeas = Some(ideas)
+          workflowId = state.workflowId,
+          startTime = state.startTime,
+          travelBrief = state.travelBrief,
+          itineraryIdeas = Some(ideas),
+          poiFindings = state.poiFindings,
+          proposedPlan = state.proposedPlan,
+          accommodations = state.accommodations,
+          finalPlan = state.finalPlan,
+          errors = state.errors
         )
 
       case Event.AllPOIsResearched(findings) =>
         state.copy(
-          poiFindings = Some(findings)
+          workflowId = state.workflowId,
+          startTime = state.startTime,
+          travelBrief = state.travelBrief,
+          itineraryIdeas = state.itineraryIdeas,
+          poiFindings = Some(findings),
+          proposedPlan = state.proposedPlan,
+          accommodations = state.accommodations,
+          finalPlan = state.finalPlan,
+          errors = state.errors
         )
 
       case Event.PlanProposed(plan) =>
         state.copy(
-          proposedPlan = Some(plan)
+          workflowId = state.workflowId,
+          startTime = state.startTime,
+          travelBrief = state.travelBrief,
+          itineraryIdeas = state.itineraryIdeas,
+          poiFindings = state.poiFindings,
+          proposedPlan = Some(plan),
+          accommodations = state.accommodations,
+          finalPlan = state.finalPlan,
+          errors = state.errors
         )
 
       case Event.AccommodationsFound(stays) =>
         state.copy(
-          accommodations = stays
+          workflowId = state.workflowId,
+          startTime = state.startTime,
+          travelBrief = state.travelBrief,
+          itineraryIdeas = state.itineraryIdeas,
+          poiFindings = state.poiFindings,
+          proposedPlan = state.proposedPlan,
+          accommodations = stays,
+          finalPlan = state.finalPlan,
+          errors = state.errors
         )
 
       case Event.PlanFinalized(finalPlan) =>
         state.copy(
+          workflowId = state.workflowId,
+          startTime = state.startTime,
+          travelBrief = state.travelBrief,
+          itineraryIdeas = state.itineraryIdeas,
+          poiFindings = state.poiFindings,
+          proposedPlan = state.proposedPlan,
+          accommodations = state.accommodations,
           finalPlan = Some(finalPlan),
+          errors = state.errors,
           completed = true
         )
 
       case Event.ErrorOccurred(error) =>
         state.copy(
+          workflowId = state.workflowId,
+          startTime = state.startTime,
+          travelBrief = state.travelBrief,
+          itineraryIdeas = state.itineraryIdeas,
+          poiFindings = state.poiFindings,
+          proposedPlan = state.proposedPlan,
+          accommodations = state.accommodations,
+          finalPlan = state.finalPlan,
           errors = error :: state.errors
         )
 
       case Event.WorkflowReset(reason) =>
         initialState(state.workflowId).copy(
+          workflowId = state.workflowId,
           startTime = state.startTime, // Keep original start time
-          errors = List(s"Workflow reset: $reason")
+          travelBrief = None,
+          itineraryIdeas = None,
+          poiFindings = None,
+          proposedPlan = None,
+          accommodations = List.empty,
+          finalPlan = None,
+          errors = List(s"Workflow reset: $reason"),
+          completed = false
         )
     }
   }

@@ -32,20 +32,21 @@ object ConfirmationStep {
         for {
           logger <- TripperLogger.forWorkflow[IO]
           _ <- logger.info(s"Received confirmation request for workflow ${state.workflowId}: confirmed=${request.confirmed}")
-          
-          event = createConfirmationEvent(request)
-          
-        } yield event
+        } yield createConfirmationEvent(request)
       }
       .handleEventWithError { (state, event) =>
         if (event.travelBrief.to.nonEmpty && event.travelBrief.from.nonEmpty) {
-          Right(state.copy(travelBrief = Some(event.travelBrief)))
+          if (event.confirmed) {
+            Right(state.copy(travelBrief = Some(event.travelBrief)))
+          } else {
+            Left(ConfirmationError.ConfirmationRejected("User rejected confirmation"))
+          }
         } else {
           Left(ConfirmationError.InvalidTravelBrief("Travel brief must have origin and destination"))
         }
       }
-      .produceResponse { (_, _) => 
-        createConfirmationResponseFromEvent()
+      .produceResponse { (_, event) => 
+        createConfirmationResponseFromEvent(event)
       }
       .autoNamed
   }
@@ -74,20 +75,27 @@ object ConfirmationStep {
   /**
    * Create a confirmation response from the event.
    */
-  private def createConfirmationResponseFromEvent(): ConfirmationSignal.ConfirmationResponse = {
-    // Note: event parameter not yet fully utilized - will be enhanced in future iteration
-    ConfirmationSignal.ConfirmationResponse(
-      accepted = true,
-      message = "Travel brief confirmed successfully",
-      timestamp = java.time.Instant.now()
-    )
+  private def createConfirmationResponseFromEvent(event: Event.UserConfirmed): ConfirmationSignal.ConfirmationResponse = {
+    if (event.confirmed) {
+      ConfirmationSignal.ConfirmationResponse(
+        accepted = true,
+        message = "Travel brief confirmed successfully",
+        timestamp = java.time.Instant.now()
+      )
+    } else {
+      ConfirmationSignal.ConfirmationResponse(
+        accepted = false,
+        message = "Travel brief was rejected by user",
+        timestamp = java.time.Instant.now()
+      )
+    }
   }
 
   /**
    * Create a confirmation event from the request.
    */
   private def createConfirmationEvent(request: ConfirmationSignal.ConfirmationRequest): Event.UserConfirmed = {
-    Event.UserConfirmed(request.travelBrief)
+    Event.UserConfirmed(request.travelBrief, request.confirmed)
   }
 }
 

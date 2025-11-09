@@ -59,17 +59,19 @@ class ConfirmationStepTest extends AnyFreeSpec with Matchers {
         val travelBrief = createTestTravelBrief()
         
         // Test event creation directly
-        val event = Event.UserConfirmed(travelBrief)
+        val event = Event.UserConfirmed(travelBrief, confirmed = true)
         event shouldBe a[Event.UserConfirmed]
         event.travelBrief shouldBe travelBrief
+        event.confirmed shouldBe true
       }
 
       "should reject invalid travel brief" in {
         val invalidTravelBrief = createInvalidTravelBrief()
         
         // Test that invalid travel brief is handled
-        val event = Event.UserConfirmed(invalidTravelBrief)
+        val event = Event.UserConfirmed(invalidTravelBrief, confirmed = true)
         event.travelBrief shouldBe invalidTravelBrief
+        event.confirmed shouldBe true
         
         // The validation should fail for empty destination
         invalidTravelBrief.to shouldBe empty
@@ -156,7 +158,7 @@ class ConfirmationStepTest extends AnyFreeSpec with Matchers {
       "should handle state transitions correctly" in {
         val initialState = createInitialState()
         val travelBrief = createTestTravelBrief()
-        val confirmationEvent = Event.UserConfirmed(travelBrief)
+        val confirmationEvent = Event.UserConfirmed(travelBrief, confirmed = true)
         
         val updatedState = applyEvent(initialState, confirmationEvent)
         
@@ -172,7 +174,7 @@ class ConfirmationStepTest extends AnyFreeSpec with Matchers {
         )
         
         val travelBrief = createTestTravelBrief()
-        val confirmationEvent = Event.UserConfirmed(travelBrief)
+        val confirmationEvent = Event.UserConfirmed(travelBrief, confirmed = true)
         
         val updatedState = applyEvent(errorState, confirmationEvent)
         

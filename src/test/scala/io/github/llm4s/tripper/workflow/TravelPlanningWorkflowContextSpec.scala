@@ -118,7 +118,7 @@ class TravelPlanningWorkflowContextSpec extends AnyFreeSpec with Matchers {
           
           val newState = TravelPlanningWorkflowContext.applyEvent(
             initialState, 
-            TravelPlanningWorkflowContext.Event.UserConfirmed(testTravelBrief)
+            TravelPlanningWorkflowContext.Event.UserConfirmed(testTravelBrief, confirmed = true)
           )
           
           newState.travelBrief shouldBe Some(testTravelBrief)
@@ -326,7 +326,7 @@ class TravelPlanningWorkflowContextSpec extends AnyFreeSpec with Matchers {
         var state = context.initialState(testWorkflowId)
         
         // Progress through all workflow steps
-        state = context.applyEvent(state, context.Event.UserConfirmed(testTravelBrief))
+        state = context.applyEvent(state, context.Event.UserConfirmed(testTravelBrief, confirmed = true))
         state = context.applyEvent(state, context.Event.POIsDiscovered(testItineraryIdeas))
         state = context.applyEvent(state, context.Event.AllPOIsResearched(testPOIFindings))
         state = context.applyEvent(state, context.Event.PlanProposed(testProposedPlan))
@@ -352,7 +352,7 @@ class TravelPlanningWorkflowContextSpec extends AnyFreeSpec with Matchers {
         var state = context.initialState(testWorkflowId)
         
         // Add some errors during progression
-        state = context.applyEvent(state, context.Event.UserConfirmed(testTravelBrief))
+        state = context.applyEvent(state, context.Event.UserConfirmed(testTravelBrief, confirmed = true))
         state = context.applyEvent(state, context.Event.ErrorOccurred("POI discovery failed"))
         state = context.applyEvent(state, context.Event.POIsDiscovered(testItineraryIdeas))
         state = context.applyEvent(state, context.Event.ErrorOccurred("Research incomplete"))
@@ -372,7 +372,7 @@ class TravelPlanningWorkflowContextSpec extends AnyFreeSpec with Matchers {
         var state = context.initialState(testWorkflowId)
         
         // Progress partially
-        state = context.applyEvent(state, context.Event.UserConfirmed(testTravelBrief))
+        state = context.applyEvent(state, context.Event.UserConfirmed(testTravelBrief, confirmed = true))
         state = context.applyEvent(state, context.Event.POIsDiscovered(testItineraryIdeas))
         state = context.applyEvent(state, context.Event.ErrorOccurred("Something went wrong"))
         
@@ -386,7 +386,7 @@ class TravelPlanningWorkflowContextSpec extends AnyFreeSpec with Matchers {
         state.completed shouldBe false
         
         // Should be able to progress again
-        state = context.applyEvent(state, context.Event.UserConfirmed(testTravelBrief))
+        state = context.applyEvent(state, context.Event.UserConfirmed(testTravelBrief, confirmed = true))
         state.travelBrief shouldBe Some(testTravelBrief)
       }
     }
