@@ -1,6 +1,8 @@
 package io.github.llm4s.tripper.workflow.steps
 
+import cats.effect.unsafe.implicits.global
 import io.github.llm4s.tripper.domain.*
+import io.github.llm4s.tripper.llm.ConfiguredClients
 import io.github.llm4s.tripper.workflow.TravelPlanningWorkflowContext.*
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.should.Matchers
@@ -17,13 +19,15 @@ class POIDiscoveryStepTest extends AnyFreeSpec with Matchers {
 
     "discoverPOIs" - {
       
-      "should create valid WIO step" in {
-        val step = POIDiscoveryStep.discoverPOIs()
+      "should create valid WIO step with ConfiguredClients" in {
+        val clients = createMockConfiguredClients()
+        val step = POIDiscoveryStep.discoverPOIs(clients)
         step shouldBe a[WIO[State, POIDiscoveryError, State]]
       }
 
       "should successfully discover POIs with valid input" in {
-        val step = POIDiscoveryStep.discoverPOIs()
+        val clients = createMockConfiguredClients()
+        val step = POIDiscoveryStep.discoverPOIs(clients)
         
         // Note: Full workflow testing would require WIO execution infrastructure
         // This test validates the step structure and type safety
@@ -31,7 +35,8 @@ class POIDiscoveryStepTest extends AnyFreeSpec with Matchers {
       }
 
       "should handle missing travel brief" in {
-        val step = POIDiscoveryStep.discoverPOIs()
+        val clients = createMockConfiguredClients()
+        val step = POIDiscoveryStep.discoverPOIs(clients)
         
         // The step should handle missing input gracefully
         step shouldBe a[WIO[State, POIDiscoveryError, State]]
@@ -210,6 +215,15 @@ class POIDiscoveryStepTest extends AnyFreeSpec with Matchers {
         updatedState.errors shouldBe empty
         updatedState.completed shouldBe false
       }
+    }
+  }
+
+  private def createMockConfiguredClients(): ConfiguredClients = {
+    // Create a minimal mock ConfiguredClients for testing
+    // In a real test, you would use proper mocking framework or test fixtures
+    ConfiguredClients.default.attempt.unsafeRunSync() match {
+      case Right(clients) => clients
+      case Left(error) => throw new RuntimeException(s"Failed to create mock ConfiguredClients: $error")
     }
   }
 

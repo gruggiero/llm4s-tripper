@@ -17,6 +17,9 @@ lazy val  `llm4s-tripper`: Project = (project in file("."))
       "org.typelevel" %% "cats-effect" % "3.6.3",
       "org.typelevel" %% "cats-core" % "2.12.0",
       
+      // Cats Retry for retry policies
+      "com.github.cb372" %% "cats-retry" % "3.1.0",
+      
       // FS2 for streaming
       "co.fs2" %% "fs2-core" % "3.11.0",
       "co.fs2" %% "fs2-io" % "3.11.0",
