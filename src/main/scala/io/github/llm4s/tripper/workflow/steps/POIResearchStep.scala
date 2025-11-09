@@ -32,7 +32,7 @@ object POIResearchStep {
     }.handleEventWithError { (state, event) =>
       event match {
         case Event.AllPOIsResearched(poiFindings) =>
-          Right(state.copy(poiFindings = Some(poiFindings)))
+          Right(state.copy(poiFindings = Some(poiFindings), finalPlan = state.finalPlan))
         case Event.ErrorOccurred(error) =>
           Left(POIResearchError.InfrastructureError(error))
         case _ =>

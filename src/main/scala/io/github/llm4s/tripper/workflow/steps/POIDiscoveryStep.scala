@@ -46,7 +46,7 @@ object POIDiscoveryStep {
     }.handleEventWithError { (state, event) =>
       event match {
         case Event.POIsDiscovered(itineraryIdeas) =>
-          Right(state.copy(itineraryIdeas = Some(itineraryIdeas)))
+          Right(state.copy(itineraryIdeas = Some(itineraryIdeas), finalPlan = state.finalPlan))
         case Event.ErrorOccurred(error) =>
           Left(POIDiscoveryError.InfrastructureError(error))
         case _ =>

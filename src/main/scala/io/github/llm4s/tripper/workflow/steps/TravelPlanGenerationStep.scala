@@ -32,7 +32,7 @@ object TravelPlanGenerationStep {
     }.handleEventWithError { (state, event) =>
       event match {
         case Event.PlanProposed(proposedPlan) =>
-          Right(state.copy(proposedPlan = Some(proposedPlan)))
+          Right(state.copy(proposedPlan = Some(proposedPlan), finalPlan = state.finalPlan))
         case Event.ErrorOccurred(error) =>
           Left(TravelPlanGenerationError.InfrastructureError(error))
         case _ =>
