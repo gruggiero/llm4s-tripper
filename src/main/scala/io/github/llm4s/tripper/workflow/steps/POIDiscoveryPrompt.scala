@@ -65,23 +65,15 @@ Please provide your recommendations now:"""
   /**
    * Get transport preference from travel brief.
    */
-  private def getTransportPreference(travelBrief: TravelBrief): String = {
-    travelBrief match {
-      case journey: JourneyTravelBrief =>
-        journey.transportPreference.map(t => s"**Transport Preference:** $t").getOrElse("")
-      case null => ""
-    }
+  private def getTransportPreference(travelBrief: TravelBrief): String = travelBrief match {
+    case journey: JourneyTravelBrief => journey.transportPreference.fold("")(t => s"**Transport Preference:** $t")
   }
 
   /**
    * Get additional notes from travel brief.
    */
-  private def getAdditionalNotes(travelBrief: TravelBrief): String = {
-    travelBrief match {
-      case journey: JourneyTravelBrief =>
-        journey.additionalNotes.map(n => s"**Additional Notes:** $n").getOrElse("")
-      case null => ""
-    }
+  private def getAdditionalNotes(travelBrief: TravelBrief): String = travelBrief match {
+    case journey: JourneyTravelBrief => journey.additionalNotes.fold("")(n => s"**Additional Notes:** $n")
   }
 
   /**
