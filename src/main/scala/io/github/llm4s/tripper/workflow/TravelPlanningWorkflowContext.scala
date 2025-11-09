@@ -119,44 +119,72 @@ object TravelPlanningWorkflowContext extends WorkflowContext { ctx =>
   def applyEvent(state: State, event: Event): State = {
     event match {
       case Event.UserConfirmed(brief, confirmed) =>
-        if (confirmed) state.copy(travelBrief = Some(brief), errors = Nil)
-        else state.copy(errors = "User rejected confirmation" :: state.errors)
+        if (confirmed) state.copy(travelBrief = Some(brief), travelers = state.travelers, errors = Nil, completed = state.completed)
+        else state.copy(travelers = state.travelers, errors = "User rejected confirmation" :: state.errors, completed = state.completed)
 
       case Event.POIsDiscovered(ideas) =>
         state.copy(
-          itineraryIdeas = Some(ideas)
+          travelers = state.travelers,
+          itineraryIdeas = Some(ideas),
+          poiFindings = state.poiFindings,
+          proposedPlan = state.proposedPlan,
+          accommodations = state.accommodations,
+          finalPlan = state.finalPlan,
+          errors = state.errors,
+          completed = state.completed
         )
 
       case Event.AllPOIsResearched(findings) =>
         state.copy(
-          poiFindings = Some(findings)
+          travelers = state.travelers,
+          poiFindings = Some(findings),
+          proposedPlan = state.proposedPlan,
+          accommodations = state.accommodations,
+          finalPlan = state.finalPlan,
+          errors = state.errors,
+          completed = state.completed
         )
 
       case Event.PlanProposed(plan) =>
         state.copy(
-          proposedPlan = Some(plan)
+          travelers = state.travelers,
+          proposedPlan = Some(plan),
+          accommodations = state.accommodations,
+          finalPlan = state.finalPlan,
+          errors = state.errors,
+          completed = state.completed
         )
 
       case Event.AccommodationsFound(stays) =>
         state.copy(
-          accommodations = stays
+          travelers = state.travelers,
+          accommodations = stays,
+          finalPlan = state.finalPlan,
+          errors = state.errors,
+          completed = state.completed
         )
 
       case Event.PlanFinalized(finalPlan) =>
         state.copy(
+          travelers = state.travelers,
           finalPlan = Some(finalPlan),
+          errors = state.errors,
           completed = true
         )
 
       case Event.ErrorOccurred(error) =>
         state.copy(
-          errors = error :: state.errors
+          travelers = state.travelers,
+          errors = error :: state.errors,
+          completed = state.completed
         )
 
       case Event.WorkflowReset(reason) =>
         initialState(state.workflowId).copy(
           startTime = state.startTime, // Keep original start time
-          errors = List(s"Workflow reset: $reason")
+          travelers = state.travelers,
+          errors = List(s"Workflow reset: $reason"),
+          completed = false
         )
     }
   }
