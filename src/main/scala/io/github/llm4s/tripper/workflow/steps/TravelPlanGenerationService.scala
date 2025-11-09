@@ -70,7 +70,7 @@ object TravelPlanGenerationService {
   }
 
   /**
-   * Call the planner LLM with the generation prompt.
+   * Call the planner LLM with higher token limit for comprehensive plan generation.
    * 
    * @param prompt The comprehensive generation prompt
    * @param clients Pre-configured LLM clients
@@ -83,8 +83,13 @@ object TravelPlanGenerationService {
       userMessage
     ))
     
+    // Use higher token limit for travel plan generation as required by implementation plan
+    val enhancedOptions = clients.plannerOptions.copy(
+      maxTokens = Some(clients.plannerOptions.maxTokens.getOrElse(4096) * 2) // Double the default token limit
+    )
+    
     IO.fromEither(
-      clients.plannerClient.complete(conversation, clients.plannerOptions)
+      clients.plannerClient.complete(conversation, enhancedOptions)
         .left.map(err => new RuntimeException(err.toString))
     ).map {
       case completion => completion.toString
@@ -277,7 +282,7 @@ object TravelPlanGenerationResponse {
     "name", "location", "description", "category", "estimatedDuration"
   )(POIResponse.apply)
   
-  implicit val activityResponseDecoder: Decoder[ActivityResponse] = Decoder.forProduct5(
+  implicit lazy val activityResponseDecoder: Decoder[ActivityResponse] = Decoder.forProduct5(
     "time", "name", "description", "location", "pointOfInterest"
   )(ActivityResponse.apply)
   

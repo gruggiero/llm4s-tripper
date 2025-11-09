@@ -119,8 +119,8 @@ object TravelPlanningWorkflowContext extends WorkflowContext { ctx =>
   def applyEvent(state: State, event: Event): State = {
     event match {
       case Event.UserConfirmed(brief, confirmed) =>
-        if (confirmed) state.copy(travelBrief = Some(brief), travelers = state.travelers, errors = Nil, completed = state.completed)
-        else state.copy(travelers = state.travelers, errors = "User rejected confirmation" :: state.errors, completed = state.completed)
+        if (confirmed) state.copy(travelBrief = Some(brief), travelers = state.travelers, itineraryIdeas = state.itineraryIdeas, poiFindings = state.poiFindings, proposedPlan = state.proposedPlan, accommodations = state.accommodations, errors = Nil, completed = state.completed)
+        else state.copy(travelers = state.travelers, itineraryIdeas = state.itineraryIdeas, poiFindings = state.poiFindings, proposedPlan = state.proposedPlan, accommodations = state.accommodations, errors = "User rejected confirmation" :: state.errors, completed = state.completed)
 
       case Event.POIsDiscovered(ideas) =>
         state.copy(
