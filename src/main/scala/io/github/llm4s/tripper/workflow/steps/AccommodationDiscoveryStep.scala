@@ -81,22 +81,26 @@ object AccommodationDiscoveryStep {
    * @return List of unique accommodation search requests
    */
   private def extractSearchRequests(proposedPlan: ProposedTravelPlan, travelerCount: Int): List[AccommodationSearchRequest] = {
-    // Group days by location to create search requests for each unique location
-    val locationGroups = proposedPlan.days.groupBy(_.locationAndCountry)
-    
-    locationGroups.map { case (location, days) =>
-      // Find the earliest check-in and latest check-out for this location
-      val sortedDays = days.sortBy(_.date)
-      val checkIn = sortedDays.head.date
-      val checkOut = sortedDays.last.date.plusDays(1) // Check out is day after last stay
-      
-      AccommodationSearchRequest(
-        location = location,
-        checkIn = checkIn,
-        checkOut = checkOut,
-        travelers = travelerCount
-      )
-    }.toList
+    val daysSorted = proposedPlan.days.sortBy(_.date)
+    if (daysSorted.isEmpty) Nil
+    else {
+      val segments = daysSorted.foldLeft(List.empty[(String, java.time.LocalDate, java.time.LocalDate)]) { (acc, day) =>
+        acc match {
+          case (loc, start, end) :: rest if loc == day.locationAndCountry && (day.date.isEqual(end.plusDays(1)) || day.date.isEqual(end)) =>
+            (loc, start, day.date) :: rest
+          case segs =>
+            (day.locationAndCountry, day.date, day.date) :: segs
+        }
+      }.reverse
+      segments.map { case (location, start, end) =>
+        AccommodationSearchRequest(
+          location = location,
+          checkIn = start,
+          checkOut = end.plusDays(1),
+          travelers = travelerCount
+        )
+      }
+    }
   }
 }
 
