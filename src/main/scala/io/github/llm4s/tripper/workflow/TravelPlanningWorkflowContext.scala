@@ -78,6 +78,11 @@ object TravelPlanningWorkflowContext extends WorkflowContext { ctx =>
     final case class PlanFinalized(finalPlan: TravelPlan) extends Event
 
     /**
+     * Workflow has been completed.
+     */
+    final case class WorkflowCompleted(finalState: State) extends Event
+
+    /**
      * An error occurred during workflow execution.
      */
     final case class ErrorOccurred(error: String) extends Event
@@ -171,6 +176,9 @@ object TravelPlanningWorkflowContext extends WorkflowContext { ctx =>
           errors = state.errors,
           completed = true
         )
+
+      case Event.WorkflowCompleted(finalState) =>
+        finalState
 
       case Event.ErrorOccurred(error) =>
         state.copy(

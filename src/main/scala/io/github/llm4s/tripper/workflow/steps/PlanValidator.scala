@@ -502,6 +502,6 @@ object PlanValidator {
    */
   private def generateDateRange(startDate: LocalDate, endDate: LocalDate): List[LocalDate] = {
     val days = java.time.temporal.ChronoUnit.DAYS.between(startDate, endDate) + 1
-    (0L until days).map(startDate.plusDays).toList
+    (0L).until(days).map(startDate.plusDays).toList
   }
 }
