@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  mock-mcp-server:
+    build:
+      context: ./docker/mock-mcp-server
+      dockerfile: Dockerfile
+    ports:
+      - "9011:9011"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 9011), timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - mcp-network
+
+  # Optional: Add a real MCP server for future testing
+  # mcp-server:
+  #   image: some-mcp-server:latest
+  #   ports:
+  #     - "9012:9012"
+  #   environment:
+  #     - MCP_SERVER_CONFIG=/config/mcp-config.json
+  #   volumes:
+  #     - ./config:/config
+  #   networks:
+  #     - mcp-network
+
+networks:
+  mcp-network:
+    driver: bridge

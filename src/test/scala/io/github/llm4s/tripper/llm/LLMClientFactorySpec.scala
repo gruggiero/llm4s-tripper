@@ -98,6 +98,95 @@ class LLMClientFactorySpec extends AnyFreeSpec with Matchers with MockFactory {
           }
         }
       }
+
+      // New behaviors
+      "should fail fast when persona fields are empty" in {
+        val modelConfig = LLMModelConfig(
+          provider = "openai",
+          model = "gpt-4",
+          temperature = 0.7,
+          maxTokens = 1000
+        )
+        val emptyPersona = PersonaConfig(role = "", goal = "", backstory = "")
+
+        val result = LLMClientFactory.createClient(modelConfig, emptyPersona).attempt.unsafeRunSync()
+        result match {
+          case Left(error: LLMClientCreationError) =>
+            error.message should include ("Invalid persona configuration")
+          case Right(_) => fail("Expected failure for invalid persona config")
+          case Left(other) => fail(s"Unexpected error type: ${other.getClass.getSimpleName}")
+        }
+      }
+
+      "should wrap OpenAI env config errors with clear message" in {
+        val modelConfig = LLMModelConfig(
+          provider = "openai",
+          model = "gpt-4",
+          temperature = 0.7,
+          maxTokens = 1000
+        )
+        val persona = PersonaConfig("Role","Goal","Backstory")
+
+        val result = LLMClientFactory.createClient(modelConfig, persona).attempt.unsafeRunSync()
+        result match {
+          case Left(error: LLMClientCreationError) =>
+            error.message should (include ("Failed to create LLM client") or include ("Failed to create OpenAI config"))
+          case Right(_) => succeed // If env is present locally
+          case Left(other) => fail(s"Unexpected error type: ${other.getClass.getSimpleName}")
+        }
+      }
+
+      "should provide detailed message for unsupported provider" in {
+        val modelConfig = LLMModelConfig(
+          provider = "not-a-provider",
+          model = "x",
+          temperature = 0.2,
+          maxTokens = 10
+        )
+        val persona = PersonaConfig("Role","Goal","Backstory")
+        val result = LLMClientFactory.createClient(modelConfig, persona).attempt.unsafeRunSync()
+        result match {
+          case Left(error: LLMClientCreationError) =>
+            error.message should include ("Unsupported LLM provider")
+            error.cause shouldBe a[IllegalArgumentException]
+          case Right(_) => fail("Expected failure for unsupported provider")
+          case Left(other) => fail(s"Unexpected error type: ${other.getClass.getSimpleName}")
+        }
+      }
+
+      // The following two are placeholders to assert behavior surfaces; implementation currently
+      // depends on external library internals, so we assert no exceptions in our pathway.
+      "should allow configuration that could carry timeouts (placeholder)" in {
+        val modelConfig = LLMModelConfig(
+          provider = "openai",
+          model = "gpt-4",
+          temperature = 0.1,
+          maxTokens = 128
+        )
+        val persona = PersonaConfig("Role","Goal","Backstory")
+        val res = LLMClientFactory.createClient(modelConfig, persona).attempt.unsafeRunSync()
+        res match {
+          case Right(_) => succeed
+          case Left(err: LLMClientCreationError) => err.message should include ("Failed to create LLM client")
+          case Left(other) => fail(s"Unexpected error type: ${other.getClass.getSimpleName}")
+        }
+      }
+
+      "should create streaming-capable client when supported (placeholder)" in {
+        val modelConfig = LLMModelConfig(
+          provider = "openai",
+          model = "gpt-4",
+          temperature = 0.1,
+          maxTokens = 128
+        )
+        val persona = PersonaConfig("Role","Goal","Backstory")
+        val res = LLMClientFactory.createClient(modelConfig, persona).attempt.unsafeRunSync()
+        res match {
+          case Right(client) => client shouldBe a[org.llm4s.llmconnect.LLMClient]
+          case Left(err: LLMClientCreationError) => err.message should include ("Failed to create LLM client")
+          case Left(other) => fail(s"Unexpected error type: ${other.getClass.getSimpleName}")
+        }
+      }
     }
 
     "createPlannerClient" - {

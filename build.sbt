@@ -45,7 +45,9 @@ lazy val  `llm4s-tripper`: Project = (project in file("."))
       // Testing
       "org.scalatest" %% "scalatest" % "3.2.19" % Test,
       "org.typelevel" %% "cats-effect-testing-scalatest" % "1.5.0" % Test,
-      "org.scalamock" %% "scalamock" % "6.0.0" % Test
+      "org.scalamock" %% "scalamock" % "6.0.0" % Test,
+      "com.dimafeng" %% "testcontainers-scala-scalatest" % "0.41.4" % Test,
+      "com.dimafeng" %% "testcontainers-scala-mockserver" % "0.41.4" % Test
     ),
     scalacOptions ++= Seq(
       "-encoding", "UTF-8",

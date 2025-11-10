@@ -29,8 +29,9 @@ class MCPClient(
    */
   def listTools: IO[List[MCPTool]] = {
     val request = MCPRequest(
+      id = Some("list-tools"),
       method = "tools/list",
-      params = None
+      params = Some(Json.obj())
     )
     
     executeRequest[MCPToolList](request).map(_.tools)
@@ -46,6 +47,7 @@ class MCPClient(
   def invokeTool(name: String, arguments: Json): IO[MCPToolResult] = {
     val invocation = MCPToolInvocation(name, arguments)
     val request = MCPRequest(
+      id = Some(s"invoke-$name"),
       method = "tools/call",
       params = Some(invocation.asJson)
     )
@@ -173,11 +175,11 @@ sealed trait MCPClientError extends Throwable {
 
 object MCPClientError {
   
-  case class NetworkError(message: String, cause: Throwable) extends MCPClientError
-  case class ParseError(message: String, cause: Throwable) extends MCPClientError
-  case class ServerError(message: String, cause: Throwable) extends MCPClientError
-  case class TimeoutError(message: String, cause: Throwable) extends MCPClientError
-  case class ConfigurationError(message: String, cause: Throwable) extends MCPClientError
+  case class NetworkError(message: String, cause: Throwable) extends Exception(message, cause) with MCPClientError
+  case class ParseError(message: String, cause: Throwable) extends Exception(message, cause) with MCPClientError
+  case class ServerError(message: String, cause: Throwable) extends Exception(message, cause) with MCPClientError
+  case class TimeoutError(message: String, cause: Throwable) extends Exception(message, cause) with MCPClientError
+  case class ConfigurationError(message: String, cause: Throwable) extends Exception(message, cause) with MCPClientError
 
   def apply(message: String, cause: Throwable): MCPClientError = {
     if (cause != null && cause.isInstanceOf[java.net.ConnectException]) {
