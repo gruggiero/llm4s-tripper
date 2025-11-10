@@ -55,7 +55,9 @@ lazy val  `llm4s-tripper`: Project = (project in file("."))
       "-Xfatal-warnings",
       "-Wunused:all",
       "-Wvalue-discard",
-      "-Wnonunit-statement"
+      "-Wnonunit-statement",
+      // Suppress Scala 3 migration warnings for http4s jsonOf
+      "-Wconf:msg=Implicit parameters should be provided with a `using` clause:s"
     ),
     // Relax warnings for test code
     Test / scalacOptions --= Seq(
@@ -63,5 +65,7 @@ lazy val  `llm4s-tripper`: Project = (project in file("."))
       "-Wvalue-discard"
     ),
     // Suppress ScalaTest infix operator warnings for tests
-    Test / scalacOptions += "-Wconf:msg=Alphanumeric method.*infix:s"
+    Test / scalacOptions += "-Wconf:msg=Alphanumeric method.*infix:s",
+    // Suppress Scala 3 migration warnings for tests
+    Test / scalacOptions += "-Wconf:msg=Implicit parameters should be provided with a `using` clause:s"
   )
