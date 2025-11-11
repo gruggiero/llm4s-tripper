@@ -195,7 +195,10 @@ class MCPToolAdapter(
       case "integer" => extractor.getInt(path).fold(_ => Json.Null, Json.fromInt)
       case "number" => extractor.getDouble(path).fold(_ => Json.Null, Json.fromDoubleOrNull)
       case "boolean" => extractor.getBoolean(path).fold(_ => Json.Null, Json.fromBoolean)
-      case "array" => extractor.getArray(path).fold(_ => Json.Null, _ => Json.fromJsonObject(JsonObject.empty))
+      case "array" => extractor.getArray(path).fold(_ => Json.Null, arr => {
+        import io.circe.parser._
+        parse(ujson.write(arr)).getOrElse(Json.Null)
+      })
       case "object" => extractor.getObject(path).fold(_ => Json.Null, obj => {
         // Convert ujson.Obj to circe.Json by parsing the string representation
         import io.circe.parser._
