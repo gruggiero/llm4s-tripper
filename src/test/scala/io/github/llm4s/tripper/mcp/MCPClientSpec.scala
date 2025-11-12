@@ -19,7 +19,7 @@ class MCPClientSpec extends AnyFreeSpec with Matchers with EitherValues {
 
   val testConfig: MCPConfig = MCPConfig.test
   
-  def createTestClient(response: MCPResponse): Client[IO] = {
+  def createTestClient(response: MCPResponse, healthy: Boolean = true): Client[IO] = {
     val routes = HttpRoutes.of[IO] {
       case req @ POST -> Root / "mcp" =>
         req.as[MCPRequest].flatMap { _ =>
@@ -31,6 +31,8 @@ class MCPClientSpec extends AnyFreeSpec with Matchers with EitherValues {
           error.printStackTrace()
           IO.raiseError(error)
         }
+      case GET -> Root / "health" =>
+        if (healthy) Ok() else InternalServerError()
     }
     Client.fromHttpApp(routes.orNotFound)
   }
@@ -217,7 +219,15 @@ class MCPClientSpec extends AnyFreeSpec with Matchers with EitherValues {
       }
 
       "should return false when server is unhealthy" in {
-        val testClient = createErrorClient(new RuntimeException("Connection refused"))
+        val mockResponse = MCPResponse(
+          id = Some("6"),
+          result = Some(MCPToolList(List(
+            MCPTool("ping", "Ping tool", parse("""{"type": "object"}""").toOption.get)
+          )).asJson),
+          error = None
+        )
+        
+        val testClient = createTestClient(mockResponse, healthy = false)
         val mcpClient = new MCPClient(testClient, testConfig)
         
         val result = mcpClient.healthCheck.unsafeRunSync()

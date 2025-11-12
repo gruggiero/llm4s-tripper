@@ -13,12 +13,12 @@ import java.util.concurrent.atomic.AtomicReference
  * Provides a centralized way to discover, load, and manage tools from MCP servers,
  * converting them to llm4s ToolFunction format and integrating with CompletionOptions.
  * 
- * @param mcpClient The MCP client for communicating with the server
+ * @param transport The MCP transport for communicating with the server
  * @param mcpConfig Configuration for tool filtering and behavior
  * @param adapter The tool adapter for converting MCP tools to llm4s format
  */
 class MCPToolRegistry private[mcp](
-  private val mcpClient: MCPClient,
+  private val transport: MCPTransport,
   private val mcpConfig: MCPConfig,
   private val adapter: MCPToolAdapter
 ) {
@@ -100,12 +100,12 @@ class MCPToolRegistry private[mcp](
   }
 
   /**
-   * Check if the registry is healthy and the MCP server is responding.
+   * Health check for the MCP transport.
    * 
    * @return IO[Boolean] indicating health status
    */
   def healthCheck: IO[Boolean] = {
-    mcpClient.healthCheck
+    transport.healthCheck()
   }
 
   /**
@@ -162,11 +162,10 @@ object MCPToolRegistry {
    */
   def resource(mcpConfig: MCPConfig): Resource[IO, MCPToolRegistry] = {
     for {
-      httpClient <- org.http4s.ember.client.EmberClientBuilder.default[IO].build
-      mcpClient = MCPClient.create(httpClient, mcpConfig)
-      adapter = MCPToolAdapter(mcpClient)
+      transport <- MCPTransport.create(mcpConfig)
+      adapter = MCPToolAdapter(transport)
       registry <- Resource.make(
-        IO.delay(new MCPToolRegistry(mcpClient, mcpConfig, adapter))
+        IO.delay(new MCPToolRegistry(transport, mcpConfig, adapter))
       )(
         registry => registry.close.handleErrorWith(error => 
           IO.delay(println(s"Error closing MCP tool registry: ${error.getMessage}"))
@@ -202,10 +201,12 @@ object MCPToolRegistry {
    * @return Resource that provides an initialized MCPToolRegistry
    */
   def withClientResource(mcpClient: MCPClient, mcpConfig: MCPConfig): Resource[IO, MCPToolRegistry] = {
-    val adapter = MCPToolAdapter(mcpClient)
+    // Create a transport that wraps the MCP client for backward compatibility
+    val transport = JsonRpcTransport(mcpClient.httpClient, mcpConfig)
+    val adapter = MCPToolAdapter(transport)
     Resource.make(
       for {
-        registry <- IO.delay(new MCPToolRegistry(mcpClient, mcpConfig, adapter))
+        registry <- IO.delay(new MCPToolRegistry(transport, mcpConfig, adapter))
         _ <- registry.initialize
       } yield registry
     )(

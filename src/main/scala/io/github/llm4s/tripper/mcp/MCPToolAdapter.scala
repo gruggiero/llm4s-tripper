@@ -6,11 +6,11 @@ import org.llm4s.toolapi._
 import upickle.default._
 
 /**
- * Adapter that converts MCP tools from our MCPClient to llm4s ToolFunction format.
+ * Adapter that converts MCP tools from our transport layer to llm4s ToolFunction format.
  * Implements the llm4s MCPClient trait to integrate with the llm4s tool system.
  */
 class MCPToolAdapter(
-  mcpClient: MCPClient
+  transport: MCPTransport
 ) extends org.llm4s.mcp.MCPClient {
   
   private var initializedTools: Seq[ToolFunction[?, ?]] = Seq.empty
@@ -21,12 +21,12 @@ class MCPToolAdapter(
    */
   override def initialize(): Either[String, Unit] = {
     try {
-      val tools = mcpClient.listTools.unsafeRunSync()
+      val tools = transport.listTools().unsafeRunSync()
       initializedTools = tools.map(convertMCPToolToToolFunction)
       isInitialized = true
       Right(())
     } catch {
-      case e: Exception => Left(s"Failed to initialize MCP client: ${e.getMessage}")
+      case e: Exception => Left(s"Failed to initialize MCP transport: ${e.getMessage}")
     }
   }
 
@@ -63,8 +63,22 @@ class MCPToolAdapter(
           // Convert llm4s parameters to MCP JSON format
           val mcpArguments = convertExtractorToMCPArguments(extractor, mcpTool.inputSchema)
           
-          // Execute the tool via MCP client
-          val result = mcpClient.invokeTool(mcpTool.name, mcpArguments).unsafeRunSync()
+          // Execute the tool via transport
+          val invokeRequest = Json.obj(
+            "jsonrpc" -> Json.fromString("2.0"),
+            "id" -> Json.fromString(s"invoke-${mcpTool.name}"),
+            "method" -> Json.fromString("tools/call"),
+            "params" -> Json.obj(
+              "name" -> Json.fromString(mcpTool.name),
+              "arguments" -> mcpArguments
+            )
+          )
+          
+          val resultJson = transport.sendRequest(invokeRequest).unsafeRunSync()
+          val result = resultJson.as[MCPToolResult] match {
+            case Right(r) => r
+            case Left(e) => throw new RuntimeException(s"Failed to parse tool result: $e")
+          }
           
           // Convert MCP result to llm4s format
           convertMCPResultToLLM4SResult(result)
@@ -226,17 +240,17 @@ class MCPToolAdapter(
 object MCPToolAdapter {
   
   /**
-   * Creates a new MCPToolAdapter with the given MCPClient.
+   * Creates a new MCPToolAdapter with the given MCPTransport.
    */
-  def apply(mcpClient: MCPClient): MCPToolAdapter = {
-    new MCPToolAdapter(mcpClient)
+  def apply(transport: MCPTransport): MCPToolAdapter = {
+    new MCPToolAdapter(transport)
   }
   
   /**
    * Creates and initializes an MCPToolAdapter in one step.
    */
-  def createAndInitialize(mcpClient: MCPClient): Either[String, MCPToolAdapter] = {
-    val adapter = new MCPToolAdapter(mcpClient)
+  def createAndInitialize(transport: MCPTransport): Either[String, MCPToolAdapter] = {
+    val adapter = new MCPToolAdapter(transport)
     adapter.initialize().map(_ => adapter)
   }
 }

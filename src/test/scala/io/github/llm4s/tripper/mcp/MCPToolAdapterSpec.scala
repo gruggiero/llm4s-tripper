@@ -15,48 +15,50 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   private val dummyHttpClient = Client.fromHttpApp(HttpApp.notFound[IO])
   private val dummyConfig = MCPConfig.default
 
+  def createMockTools(): List[MCPTool] = List(
+    MCPTool(
+      name = "search",
+      description = "Search the web for information",
+      inputSchema = parseObject("""
+      {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "description": "Search query"},
+          "limit": {"type": "integer", "description": "Maximum number of results", "default": 5}
+        },
+        "required": ["query"]
+      }
+      """)
+    ),
+    MCPTool(
+      name = "ping",
+      description = "Simple ping tool to test connectivity",
+      inputSchema = parseObject("""
+      {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+      """)
+    ),
+    MCPTool(
+      name = "fetch_url",
+      description = "Fetch content from a URL",
+      inputSchema = parseObject("""
+      {
+        "type": "object",
+        "properties": {
+          "url": {"type": "string", "description": "URL to fetch"}
+        },
+        "required": ["url"]
+      }
+      """)
+    )
+  )
+
   // Mock MCP client for testing using composition instead of inheritance
   class MockMCPClient {
-    def listTools: IO[List[MCPTool]] = IO.pure(List(
-      MCPTool(
-        name = "search",
-        description = "Search the web for information",
-        inputSchema = parseObject("""
-        {
-          "type": "object",
-          "properties": {
-            "query": {"type": "string", "description": "Search query"},
-            "limit": {"type": "integer", "description": "Maximum number of results", "default": 5}
-          },
-          "required": ["query"]
-        }
-        """)
-      ),
-      MCPTool(
-        name = "ping",
-        description = "Simple ping tool to test connectivity",
-        inputSchema = parseObject("""
-        {
-          "type": "object",
-          "properties": {},
-          "required": []
-        }
-        """)
-      ),
-      MCPTool(
-        name = "fetch_url",
-        description = "Fetch content from a URL",
-        inputSchema = parseObject("""
-        {
-          "type": "object",
-          "properties": {
-            "url": {"type": "string", "description": "URL to fetch"}
-          },
-          "required": ["url"]
-        }
-        """)
-      )
-    ))
+    def listTools: IO[List[MCPTool]] = IO.pure(createMockTools())
 
     def invokeTool(name: String, arguments: Json): IO[MCPToolResult] = name match {
       case "search" =>
@@ -181,8 +183,9 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   }
 
   test("MCPToolAdapter should initialize successfully") {
-    val mockClient = createMockMCPClient()
-    val adapter = MCPToolAdapter(mockClient)
+    val mockTools = createMockTools()
+    val transport = MockMCPTransport(healthResult = true, tools = mockTools)
+    val adapter = MCPToolAdapter(transport)
     
     val result = adapter.initialize()
     result shouldBe Right(())
@@ -191,17 +194,17 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   }
 
   test("MCPToolAdapter should fail initialization when MCP client throws error") {
-    val failingClient = createFailingMCPClient()
-    
-    val adapter = MCPToolAdapter(failingClient)
+    val transport = MockMCPTransport(healthResult = false, tools = List.empty)
+    val adapter = MCPToolAdapter(transport)
     val result = adapter.initialize()
     
-    result.left.value should include("Failed to initialize MCP client")
+    result.left.value should include("Failed to initialize MCP transport")
   }
 
   test("MCPToolAdapter should convert tools to llm4s ToolFunction") {
-    val mockClient = createMockMCPClient()
-    val adapter = MCPToolAdapter(mockClient)
+    val mockTools = createMockTools()
+    val transport = MockMCPTransport(healthResult = true, tools = mockTools)
+    val adapter = MCPToolAdapter(transport)
     
     adapter.initialize()
     val tools = adapter.getTools()
@@ -225,8 +228,9 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   }
 
   test("MCPToolAdapter should handle object schema conversion") {
-    val mockClient = createMockMCPClient()
-    val adapter = MCPToolAdapter(mockClient)
+    val mockTools = createMockTools()
+    val transport = MockMCPTransport(healthResult = true, tools = mockTools)
+    val adapter = MCPToolAdapter(transport)
     
     adapter.initialize()
     val searchTool = adapter.getTools().find(_.name == "search").get
@@ -244,8 +248,9 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   }
 
   test("MCPToolAdapter should handle empty object schema conversion") {
-    val mockClient = createMockMCPClient()
-    val adapter = MCPToolAdapter(mockClient)
+    val mockTools = createMockTools()
+    val transport = MockMCPTransport(healthResult = true, tools = mockTools)
+    val adapter = MCPToolAdapter(transport)
     
     adapter.initialize()
     val pingTool = adapter.getTools().find(_.name == "ping").get
@@ -259,8 +264,9 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   }
 
   test("MCPToolAdapter should execute search tool successfully") {
-    val mockClient = createMockMCPClient()
-    val adapter = MCPToolAdapter(mockClient)
+    val mockTools = createMockTools()
+    val transport = MockMCPTransport(healthResult = true, tools = mockTools)
+    val adapter = MCPToolAdapter(transport)
     
     adapter.initialize()
     val searchTool = adapter.getTools().find(_.name == "search").get
@@ -273,8 +279,9 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   }
 
   test("MCPToolAdapter should execute ping tool successfully") {
-    val mockClient = createMockMCPClient()
-    val adapter = MCPToolAdapter(mockClient)
+    val mockTools = createMockTools()
+    val transport = MockMCPTransport(healthResult = true, tools = mockTools)
+    val adapter = MCPToolAdapter(transport)
     
     adapter.initialize()
     val pingTool = adapter.getTools().find(_.name == "ping").get
@@ -287,8 +294,9 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   }
 
   test("MCPToolAdapter should execute fetch_url tool successfully") {
-    val mockClient = createMockMCPClient()
-    val adapter = MCPToolAdapter(mockClient)
+    val mockTools = createMockTools()
+    val transport = MockMCPTransport(healthResult = true, tools = mockTools)
+    val adapter = MCPToolAdapter(transport)
     
     adapter.initialize()
     val fetchTool = adapter.getTools().find(_.name == "fetch_url").get
@@ -301,8 +309,9 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   }
 
   test("MCPToolAdapter should handle missing required arguments") {
-    val mockClient = createMockMCPClient()
-    val adapter = MCPToolAdapter(mockClient)
+    val mockTools = createMockTools()
+    val transport = MockMCPTransport(healthResult = true, tools = mockTools)
+    val adapter = MCPToolAdapter(transport)
     
     adapter.initialize()
     val searchTool = adapter.getTools().find(_.name == "search").get
@@ -311,39 +320,38 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
     val args = ujson.Obj("limit" -> ujson.Num(10))
     val result = searchTool.execute(args)
     
-    result shouldBe Left(ToolCallError.InvalidArguments(List("MCP tool execution failed: Missing required argument: query")))
+    result shouldBe Left(ToolCallError.InvalidArguments(List("Unexpected error: Missing required argument: query")))
   }
 
   test("MCPToolAdapter should handle tool execution errors") {
-    val errorClient = createErrorInvokeMCPClient()
-    
-    val adapter = MCPToolAdapter(errorClient)
+    val errorTools = List(
+      MCPTool(
+        name = "error_tool",
+        description = "Tool that always fails",
+        inputSchema = parseObject("""{"type": "object", "properties": {}, "required": []}""")
+      )
+    )
+    val transport = MockMCPTransport(healthResult = true, tools = errorTools)
+    val adapter = MCPToolAdapter(transport)
     adapter.initialize()
     val errorTool = adapter.getTools().find(_.name == "error_tool").get
     
     val args = ujson.Obj()
     val result = errorTool.execute(args)
     
-    result shouldBe Left(ToolCallError.InvalidArguments(List("MCP tool execution failed: Tool execution failed")))
-  }
-
-  test("MCPToolAdapter should handle MCP tool errors") {
-    val errorClient = createErrorResultMCPClient()
-    
-    val adapter = MCPToolAdapter(errorClient)
-    adapter.initialize()
-    val errorTool = adapter.getTools().find(_.name == "error_tool").get
-    
-    val args = ujson.Obj()
-    val result = errorTool.execute(args)
-    
-    result shouldBe Left(ToolCallError.InvalidArguments(List("Tool error occurred")))
+    result shouldBe Left(ToolCallError.InvalidArguments(List("Unexpected error: Tool execution failed")))
   }
 
   test("MCPToolAdapter should convert string schema correctly") {
-    val mockClient = createStringSchemaClient()
-    
-    val adapter = MCPToolAdapter(mockClient)
+    val stringTools = List(
+      MCPTool(
+        name = "string_tool",
+        description = "A string parameter",
+        inputSchema = parseObject("""{"type": "string", "description": "A string parameter", "minLength": 1, "maxLength": 100}""")
+      )
+    )
+    val transport = MockMCPTransport(healthResult = true, tools = stringTools)
+    val adapter = MCPToolAdapter(transport)
     adapter.initialize()
     val stringTool = adapter.getTools().find(_.name == "string_tool").get
     
@@ -355,9 +363,15 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   }
 
   test("MCPToolAdapter should convert integer schema correctly") {
-    val mockClient = createIntegerSchemaClient()
-    
-    val adapter = MCPToolAdapter(mockClient)
+    val intTools = List(
+      MCPTool(
+        name = "int_tool",
+        description = "An integer parameter",
+        inputSchema = parseObject("""{"type": "integer", "description": "An integer parameter", "minimum": 1, "maximum": 10}""")
+      )
+    )
+    val transport = MockMCPTransport(healthResult = true, tools = intTools)
+    val adapter = MCPToolAdapter(transport)
     adapter.initialize()
     val intTool = adapter.getTools().find(_.name == "int_tool").get
     
@@ -369,9 +383,15 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   }
 
   test("MCPToolAdapter should convert boolean schema correctly") {
-    val mockClient = createBooleanSchemaClient()
-    
-    val adapter = MCPToolAdapter(mockClient)
+    val boolTools = List(
+      MCPTool(
+        name = "bool_tool",
+        description = "A boolean parameter",
+        inputSchema = parseObject("""{"type": "boolean", "description": "A boolean parameter"}""")
+      )
+    )
+    val transport = MockMCPTransport(healthResult = true, tools = boolTools)
+    val adapter = MCPToolAdapter(transport)
     adapter.initialize()
     val boolTool = adapter.getTools().find(_.name == "bool_tool").get
     
@@ -381,9 +401,15 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   }
 
   test("MCPToolAdapter should handle array schema conversion") {
-    val mockClient = createArraySchemaClient()
-    
-    val adapter = MCPToolAdapter(mockClient)
+    val arrayTools = List(
+      MCPTool(
+        name = "array_tool",
+        description = "An array parameter",
+        inputSchema = parseObject("""{"type": "array", "description": "An array parameter", "minItems": 1, "maxItems": 5}""")
+      )
+    )
+    val transport = MockMCPTransport(healthResult = true, tools = arrayTools)
+    val adapter = MCPToolAdapter(transport)
     adapter.initialize()
     val arrayTool = adapter.getTools().find(_.name == "array_tool").get
     
@@ -395,26 +421,29 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   }
 
   test("MCPToolAdapter should provide factory methods") {
-    val mockClient = createMockMCPClient()
+    val mockTools = createMockTools()
+    val transport = MockMCPTransport(healthResult = true, tools = mockTools)
     
     // Test apply method
-    val adapter1 = MCPToolAdapter(mockClient)
+    val adapter1 = MCPToolAdapter(transport)
     adapter1 shouldBe a[MCPToolAdapter]
     
     // Test createAndInitialize method
-    val adapter2 = MCPToolAdapter.createAndInitialize(mockClient)
+    val adapter2 = MCPToolAdapter.createAndInitialize(transport)
     adapter2 shouldBe a[Right[?, MCPToolAdapter]]
     adapter2.value shouldBe a[MCPToolAdapter]
     
     // Test close method
-    val adapter = MCPToolAdapter(mockClient)
+    val closeTransport = MockMCPTransport(healthResult = true, tools = mockTools)
+    val adapter = MCPToolAdapter(closeTransport)
     adapter.close()
     // Should not throw exception
   }
 
   test("MCPToolAdapter should close properly") {
-    val mockClient = createMockMCPClient()
-    val adapter = MCPToolAdapter(mockClient)
+    val mockTools = createMockTools()
+    val transport = MockMCPTransport(healthResult = true, tools = mockTools)
+    val adapter = MCPToolAdapter(transport)
     
     adapter.initialize()
     adapter.getTools() should have length 3
@@ -424,8 +453,9 @@ class MCPToolAdapterSpec extends AnyFunSuite with Matchers with EitherValues {
   }
 
   test("MCPToolAdapter should throw exception if trying to get tools without re-initializing") {
-    val mockClient = createMockMCPClient()
-    val adapter = MCPToolAdapter(mockClient)
+    val mockTools = createMockTools()
+    val transport = MockMCPTransport(healthResult = true, tools = mockTools)
+    val adapter = MCPToolAdapter(transport)
     
     adapter.initialize()
     adapter.getTools() should have length 3

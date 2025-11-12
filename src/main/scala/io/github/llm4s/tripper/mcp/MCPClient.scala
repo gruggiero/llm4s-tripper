@@ -18,7 +18,7 @@ import retry.RetryPolicies._
  * proper error handling, retries, and timeout management.
  */
 class MCPClient(
-  httpClient: Client[IO],
+  val httpClient: Client[IO],
   config: MCPConfig
 ) {
 
@@ -81,6 +81,39 @@ class MCPClient(
   }
 
   /**
+   * Make a raw JSON request to the MCP server.
+   * This method is used by the transport abstraction layer.
+   * 
+   * @param request The JSON request to execute
+   * @return IO containing the raw JSON response
+   */
+  def makeRequest(request: io.circe.Json): IO[io.circe.Json] = {
+    val httpRequest = Request[IO](
+      method = Method.POST,
+      uri = Uri.unsafeFromString(s"${config.baseUrl}/mcp")
+    ).withEntity(request)
+    .withHeaders(Header.Raw(ci"Content-Type", "application/json"))
+
+    httpClient.expect[io.circe.Json](httpRequest)
+  }
+
+  /**
+   * Health check for the MCP server.
+   * 
+   * @return IO containing true if server is healthy, false otherwise
+   */
+  def healthCheck: IO[Boolean] = {
+    val healthRequest = Request[IO](
+      method = Method.GET,
+      uri = Uri.unsafeFromString(s"${config.baseUrl}/health")
+    )
+
+    httpClient.status(healthRequest).map(_.isSuccess).handleErrorWith { _ =>
+      IO.pure(false)
+    }
+  }
+
+  /**
    * Make a single HTTP request to the MCP server.
    * 
    * @param request The MCP request to execute
@@ -108,18 +141,6 @@ class MCPClient(
           }
       }
     }.timeoutTo(config.timeout, IO.raiseError(MCPClientError(s"Request timed out after ${config.timeout}", new java.util.concurrent.TimeoutException(s"Request timed out after ${config.timeout}"))))
-  }
-
-  /**
-   * Check if the MCP server is healthy and responding.
-   * 
-   * @return IO containing boolean indicating server health
-   */
-  def healthCheck: IO[Boolean] = {
-    listTools
-      .map(_ => true)
-      .timeout(config.timeout)
-      .handleErrorWith(_ => IO.pure(false))
   }
 }
 

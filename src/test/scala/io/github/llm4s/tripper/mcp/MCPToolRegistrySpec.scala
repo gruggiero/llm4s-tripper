@@ -20,12 +20,12 @@ class MCPToolRegistrySpec extends AnyFunSuite
   with EitherValues 
   with MockFactory {
 
-  private var mockMCPClient: MCPClient = scala.compiletime.uninitialized
+  private var mockTransport: MockMCPTransport = scala.compiletime.uninitialized
   private var mockAdapter: MCPToolAdapter = scala.compiletime.uninitialized
   private var testConfig: MCPConfig = scala.compiletime.uninitialized
 
   override def beforeEach(): Unit = {
-    mockMCPClient = new StubMCPClient(true)
+    mockTransport = new MockMCPTransport(true)
     mockAdapter = mock[MCPToolAdapter]
     testConfig = MCPConfig.test.copy(enabledTools = Set("test_tool_1", "test_tool_3"))
   }
@@ -36,14 +36,15 @@ class MCPToolRegistrySpec extends AnyFunSuite
     (() => mockAdapter.initialize()).expects().returning(Right(()))
     (() => mockAdapter.getTools()).expects().returning(mockTools)
 
-    // Act
-    val registry = new MCPToolRegistry(mockMCPClient, testConfig, mockAdapter)
+    val registry = new MCPToolRegistry(mockTransport, testConfig, mockAdapter)
     registry.initialize.unsafeRunSync()
 
+    // Act
+    val tools = registry.getTools.unsafeRunSync()
+
     // Assert
-    val cachedTools = registry.getTools.unsafeRunSync()
-    cachedTools should have size 2 // Only enabled tools
-    cachedTools.map(_.name).sorted shouldBe Seq("test_tool_1", "test_tool_3")
+    tools should have size 2 // Only enabled tools from config
+    tools.map(_.name) should contain allOf ("test_tool_1", "test_tool_3")
   }
 
   test("should filter tools based on enabledTools configuration") {
@@ -56,7 +57,7 @@ class MCPToolRegistrySpec extends AnyFunSuite
     (() => mockAdapter1.getTools()).expects().returning(allTools)
     
     val configAllEnabled = testConfig.copy(enabledTools = Set.empty)
-    val registryAll = new MCPToolRegistry(mockMCPClient, configAllEnabled, mockAdapter1)
+    val registryAll = new MCPToolRegistry(mockTransport, configAllEnabled, mockAdapter1)
     registryAll.initialize.unsafeRunSync()
 
     // Assert
@@ -69,7 +70,7 @@ class MCPToolRegistrySpec extends AnyFunSuite
     (() => mockAdapter2.getTools()).expects().returning(allTools)
     
     val configSpecific = testConfig.copy(enabledTools = Set("test_tool_2"))
-    val registrySpecific = new MCPToolRegistry(mockMCPClient, configSpecific, mockAdapter2)
+    val registrySpecific = new MCPToolRegistry(mockTransport, configSpecific, mockAdapter2)
     registrySpecific.initialize.unsafeRunSync()
 
     // Assert
@@ -84,7 +85,7 @@ class MCPToolRegistrySpec extends AnyFunSuite
     (() => mockAdapter.initialize()).expects().returning(Right(()))
     (() => mockAdapter.getTools()).expects().returning(mockTools)
 
-    val registry = new MCPToolRegistry(mockMCPClient, testConfig, mockAdapter)
+    val registry = new MCPToolRegistry(mockTransport, testConfig, mockAdapter)
     registry.initialize.unsafeRunSync()
 
     // Act
@@ -101,7 +102,7 @@ class MCPToolRegistrySpec extends AnyFunSuite
     (() => mockAdapter.initialize()).expects().returning(Right(()))
     (() => mockAdapter.getTools()).expects().returning(mockTools)
 
-    val registry = new MCPToolRegistry(mockMCPClient, testConfig, mockAdapter)
+    val registry = new MCPToolRegistry(mockTransport, testConfig, mockAdapter)
     registry.initialize.unsafeRunSync()
 
     // Act
@@ -120,7 +121,7 @@ class MCPToolRegistrySpec extends AnyFunSuite
     (() => mockAdapter.initialize()).expects().returning(Right(()))
     (() => mockAdapter.getTools()).expects().returning(mockTools)
 
-    val registry = new MCPToolRegistry(mockMCPClient, testConfig, mockAdapter)
+    val registry = new MCPToolRegistry(mockTransport, testConfig, mockAdapter)
     registry.initialize.unsafeRunSync()
 
     // Act
@@ -144,7 +145,7 @@ class MCPToolRegistrySpec extends AnyFunSuite
     (() => mockAdapter.getTools()).expects().returning(refreshedTools).once()
     (() => mockAdapter.close()).expects().once()
 
-    val registry = new MCPToolRegistry(mockMCPClient, testConfig, mockAdapter)
+    val registry = new MCPToolRegistry(mockTransport, testConfig, mockAdapter)
     registry.initialize.unsafeRunSync()
 
     val initialCount = registry.getToolCount.unsafeRunSync()
@@ -162,7 +163,7 @@ class MCPToolRegistrySpec extends AnyFunSuite
     // Arrange
     (() => mockAdapter.initialize()).expects().returning(Left("Connection failed"))
 
-    val registry = new MCPToolRegistry(mockMCPClient, testConfig, mockAdapter)
+    val registry = new MCPToolRegistry(mockTransport, testConfig, mockAdapter)
 
     // Act
     registry.initialize.unsafeRunSync()
@@ -178,9 +179,9 @@ class MCPToolRegistrySpec extends AnyFunSuite
     (() => mockAdapter.initialize()).expects().returning(Right(()))
     (() => mockAdapter.getTools()).expects().returning(Seq.empty)
     
-    // Use a stub client that returns true for health check
-    val healthyClient = new StubMCPClient(true)
-    val registry = new MCPToolRegistry(healthyClient, testConfig, mockAdapter)
+    // Use a mock transport that returns true for health check
+    val healthyTransport = new MockMCPTransport(true)
+    val registry = new MCPToolRegistry(healthyTransport, testConfig, mockAdapter)
     registry.initialize.unsafeRunSync()
 
     // Act
@@ -196,7 +197,7 @@ class MCPToolRegistrySpec extends AnyFunSuite
     (() => mockAdapter.initialize()).expects().returning(Right(()))
     (() => mockAdapter.getTools()).expects().returning(mockTools)
 
-    val registry = new MCPToolRegistry(mockMCPClient, testConfig, mockAdapter)
+    val registry = new MCPToolRegistry(mockTransport, testConfig, mockAdapter)
 
     val beforeRefresh = System.currentTimeMillis()
     
@@ -217,7 +218,7 @@ class MCPToolRegistrySpec extends AnyFunSuite
     (() => mockAdapter.getTools()).expects().returning(mockTools)
     (() => mockAdapter.close()).expects().once()
 
-    val registry = new MCPToolRegistry(mockMCPClient, testConfig, mockAdapter)
+    val registry = new MCPToolRegistry(mockTransport, testConfig, mockAdapter)
     registry.initialize.unsafeRunSync()
 
     // Verify tools are cached
@@ -240,7 +241,7 @@ class MCPToolRegistrySpec extends AnyFunSuite
 
     // Create resource directly with mocked dependencies
     val resource = Resource.make(
-      IO.delay(new MCPToolRegistry(mockMCPClient, testConfig, mockAdapter))
+      IO.delay(new MCPToolRegistry(mockTransport, testConfig, mockAdapter))
         .flatTap(registry => registry.initialize)
     )(registry => IO.delay(registry.close.unsafeRunSync()))
 
@@ -264,7 +265,7 @@ class MCPToolRegistrySpec extends AnyFunSuite
 
     // Create resource directly with mocked dependencies
     val resource = Resource.make(
-      IO.delay(new MCPToolRegistry(mockMCPClient, testConfig, mockAdapter))
+      IO.delay(new MCPToolRegistry(mockTransport, testConfig, mockAdapter))
         .flatTap(registry => registry.initialize)
     )(registry => IO.delay(registry.close.unsafeRunSync()))
 
