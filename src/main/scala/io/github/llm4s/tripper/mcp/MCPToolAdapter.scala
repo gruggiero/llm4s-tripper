@@ -74,7 +74,9 @@ class MCPToolAdapter(
             )
           )
           
-          val resultJson = transport.sendRequest(invokeRequest).unsafeRunSync()
+          val responseJson = transport.sendRequest(invokeRequest).unsafeRunSync()
+          // Extract the result field from JSON-RPC response
+          val resultJson = responseJson.hcursor.downField("result").focus.getOrElse(responseJson)
           val result = resultJson.as[MCPToolResult] match {
             case Right(r) => r
             case Left(e) => throw new RuntimeException(s"Failed to parse tool result: $e")
