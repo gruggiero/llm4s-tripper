@@ -295,6 +295,8 @@ class ConfigLoaderSpec extends AnyFreeSpec with Matchers {
       System.setProperty("tripper.llm.planner.temperature", "0.9")
       
       try {
+        // Invalidate caches to ensure fresh system properties
+        ConfigFactory.invalidateCaches()
         val config = ConfigFactory.systemProperties().withFallback(ConfigFactory.parseString(configString))
         val result = ConfigLoader.loadFromConfig(config)
         
