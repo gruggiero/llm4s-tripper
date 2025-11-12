@@ -43,6 +43,9 @@ lazy val  `llm4s-tripper`: Project = (project in file("."))
       "org.typelevel" %% "log4cats-slf4j" % "2.7.0",
       "ch.qos.logback" % "logback-classic" % "1.5.15",
       
+      // CLI argument parsing
+      "com.lihaoyi" %% "mainargs" % "0.7.6",
+      
       // Testing
       "org.scalatest" %% "scalatest" % "3.2.19" % Test,
       "org.typelevel" %% "cats-effect-testing-scalatest" % "1.5.0" % Test,
