@@ -1,117 +1,207 @@
 package io.github.llm4s.tripper.mcp
 
-import cats.effect.IO
-import cats.effect.kernel.Resource
+import cats.effect.{IO, Resource}
+import cats.implicits._
 import org.http4s._
 import org.http4s.dsl.io._
 import org.http4s.circe._
-import org.http4s.circe.CirceEntityDecoder._
 import org.http4s.implicits._
 import org.http4s.ember.server.EmberServerBuilder
 import com.comcast.ip4s.{ipv4, Port}
 import io.circe._
-import io.circe.generic.semiauto._
 import io.circe.syntax._
+import scala.util.Random
 
 /**
- * Mock MCP server that provides accommodation search tools.
- * Implements the MCP protocol with realistic accommodation data.
+ * Mock MCP Server for testing accommodation search tools.
+ * Simulates the MCP protocol with predefined accommodation search responses.
  */
-class MockMCPServer(
-  port: Int
-) {
+object MockMCPServer {
   
   /**
-   * JSON-RPC request/response models for MCP protocol.
+   * Start the mock MCP server on the specified port.
    */
-  case class JSONRPCRequest(
-    jsonrpc: String = "2.0",
-    id: Option[Json] = None,
-    method: String,
-    params: Option[Json] = None
-  )
-  
-  object JSONRPCRequest {
-    implicit val encoder: Encoder[JSONRPCRequest] = deriveEncoder[JSONRPCRequest]
-    implicit val decoder: Decoder[JSONRPCRequest] = deriveDecoder[JSONRPCRequest]
-  }
-  
-  case class JSONRPCResponse(
-    jsonrpc: String = "2.0",
-    id: Option[Json] = None,
-    result: Option[Json] = None,
-    error: Option[JSONRPCError] = None
-  )
-  
-  object JSONRPCResponse {
-    implicit val encoder: Encoder[JSONRPCResponse] = deriveEncoder[JSONRPCResponse]
-  }
-  
-  case class JSONRPCError(
-    code: Int,
-    message: String,
-    data: Option[Json] = None
-  )
-  
-  object JSONRPCError {
-    implicit val encoder: Encoder[JSONRPCError] = deriveEncoder[JSONRPCError]
+  def startServer(port: Int): Resource[IO, Unit] = {
+    val routes = HttpRoutes.of[IO] {
+      case req @ POST -> Root / "mcp" =>
+        req.as[Json].flatMap { requestJson =>
+          val id = (requestJson \\ "id").headOption
+          val method = (requestJson \\ "method").headOption.flatMap(_.asString)
+          method match {
+            case Some("tools/list") =>
+              Ok(generateToolListResponse(id))
+            case Some("tools/call") =>
+              val toolName = (requestJson \\ "params").headOption.flatMap(_.asObject).flatMap(_("name")).flatMap(_.asString)
+              val arguments = (requestJson \\ "params").headOption.flatMap(_.asObject).flatMap(_("arguments"))
+              Ok(generateToolCallResponse(id, toolName.getOrElse("unknown"), arguments))
+            case _ =>
+              BadRequest(generateErrorResponse(id, Json.fromString("Unknown method")))
+          }
+        }.handleErrorWith { error =>
+          IO.println(s"Mock MCP Server error: ${error.getMessage}") *>
+          InternalServerError(generateErrorResponse(None, Json.fromString("Internal server error")))
+        }
+    }
+    
+    EmberServerBuilder.default[IO]
+      .withHost(ipv4"0.0.0.0")
+      .withPort(Port.fromInt(port).getOrElse(throw new IllegalArgumentException(s"Invalid port: $port")))
+      .withHttpApp(routes.orNotFound)
+      .build
+      .map(_ => ())
   }
   
   /**
-   * MCP tool definitions for accommodation search.
+   * Generate a proper JSON-RPC response for tool list.
    */
-  case class MCPToolDefinition(
-    name: String,
-    description: String,
-    inputSchema: Json
-  )
-  
-  object MCPToolDefinition {
-    implicit val encoder: Encoder[MCPToolDefinition] = deriveEncoder[MCPToolDefinition]
+  private def generateToolListResponse(id: Option[Json]): Json = {
+    Json.obj(
+      "jsonrpc" -> Json.fromString("2.0"),
+      "id" -> id.getOrElse(Json.Null),
+      "result" -> generateToolList()
+    )
   }
-  
-  case class MCPToolListResponse(
-    tools: List[MCPToolDefinition]
-  )
-  
-  object MCPToolListResponse {
-    implicit val encoder: Encoder[MCPToolListResponse] = deriveEncoder[MCPToolListResponse]
+
+  /**
+   * Generate a proper JSON-RPC response for tool calls.
+   */
+  private def generateToolCallResponse(id: Option[Json], toolName: String, arguments: Option[Json]): Json = {
+    Json.obj(
+      "jsonrpc" -> Json.fromString("2.0"),
+      "id" -> id.getOrElse(Json.Null),
+      "result" -> handleToolCall(toolName, arguments)
+    )
   }
-  
-  case class MCPToolResult(
-    content: List[MCPContent],
-    isError: Option[Boolean] = None
-  )
-  
-  object MCPToolResult {
-    implicit val encoder: Encoder[MCPToolResult] = deriveEncoder[MCPToolResult]
+
+  /**
+   * Generate a proper JSON-RPC error response.
+   */
+  private def generateErrorResponse(id: Option[Json], error: Json): Json = {
+    Json.obj(
+      "jsonrpc" -> Json.fromString("2.0"),
+      "id" -> id.getOrElse(Json.Null),
+      "error" -> Json.obj(
+        "code" -> Json.fromInt(-32601),
+        "message" -> error
+      )
+    )
+  }
+
+  /**
+   * Generate a list of mock tools that simulate accommodation search capabilities.
+   */
+  private def generateToolList(): Json = {
+    val tools = List(
+      Json.obj(
+        "name" -> Json.fromString("airbnb_search"),
+        "description" -> Json.fromString("Search Airbnb for vacation rentals with real-time availability"),
+        "inputSchema" -> Json.obj(
+          "type" -> Json.fromString("object"),
+          "properties" -> Json.obj(
+            "location" -> Json.obj(
+              "type" -> Json.fromString("string"),
+              "description" -> Json.fromString("Location to search for accommodations")
+            ),
+            "checkIn" -> Json.obj(
+              "type" -> Json.fromString("string"),
+              "description" -> Json.fromString("Check-in date in YYYY-MM-DD format")
+            ),
+            "checkOut" -> Json.obj(
+              "type" -> Json.fromString("string"),
+              "description" -> Json.fromString("Check-out date in YYYY-MM-DD format")
+            ),
+            "travelers" -> Json.obj(
+              "type" -> Json.fromString("integer"),
+              "description" -> Json.fromString("Number of travelers")
+            )
+          ),
+          "required" -> Json.arr(Json.fromString("location"), Json.fromString("checkIn"), Json.fromString("checkOut"), Json.fromString("travelers"))
+        )
+      ),
+      Json.obj(
+        "name" -> Json.fromString("booking_search"),
+        "description" -> Json.fromString("Search major booking platforms for hotels and accommodations"),
+        "inputSchema" -> Json.obj(
+          "type" -> Json.fromString("object"),
+          "properties" -> Json.obj(
+            "location" -> Json.obj("type" -> Json.fromString("string")),
+            "checkIn" -> Json.obj("type" -> Json.fromString("string")),
+            "checkOut" -> Json.obj("type" -> Json.fromString("string")),
+            "travelers" -> Json.obj("type" -> Json.fromString("integer"))
+          ),
+          "required" -> Json.arr(Json.fromString("location"), Json.fromString("checkIn"), Json.fromString("checkOut"), Json.fromString("travelers"))
+        )
+      ),
+      Json.obj(
+        "name" -> Json.fromString("hotel_search"),
+        "description" -> Json.fromString("Search specialized hotel booking engines"),
+        "inputSchema" -> Json.obj(
+          "type" -> Json.fromString("object"),
+          "properties" -> Json.obj(
+            "location" -> Json.obj("type" -> Json.fromString("string")),
+            "checkIn" -> Json.obj("type" -> Json.fromString("string")),
+            "checkOut" -> Json.obj("type" -> Json.fromString("string")),
+            "travelers" -> Json.obj("type" -> Json.fromString("integer"))
+          ),
+          "required" -> Json.arr(Json.fromString("location"), Json.fromString("checkIn"), Json.fromString("checkOut"), Json.fromString("travelers"))
+        )
+      )
+    )
+    
+    Json.obj(
+      "tools" -> tools.asJson
+    )
   }
   
   /**
-   * Generate realistic accommodation data for different locations.
+   * Handle tool calls and return mock accommodation search results.
    */
+  private def handleToolCall(toolName: String, arguments: Option[Json]): Json = {
+    val args = arguments.flatMap(_.asObject).getOrElse(JsonObject.empty)
+    val location = args("location").flatMap(_.asString).getOrElse("Unknown Location")
+    val checkIn = args("checkIn").flatMap(_.asString).getOrElse("2024-06-15")
+    val checkOut = args("checkOut").flatMap(_.asString).getOrElse("2024-06-18")
+    val travelers = args("travelers").flatMap(_.asNumber).flatMap(_.toInt).getOrElse(2)
+    
+    val results = toolName match {
+      case "airbnb_search" => generateAirbnbResults(location, checkIn, checkOut, travelers)
+      case "booking_search" => generateBookingResults(location, checkIn, checkOut, travelers)
+      case "hotel_search" => generateHotelResults(location, checkIn, checkOut, travelers)
+      case _ => Json.obj("error" -> Json.fromString(s"Unknown tool: $toolName"))
+    }
+    
+    Json.obj(
+      "content" -> Json.arr(
+        Json.obj(
+          "type" -> Json.fromString("text"),
+          "text" -> Json.fromString(results.noSpaces)
+        )
+      )
+    )
+  }
+  
   private def generateAirbnbResults(location: String, checkIn: String, checkOut: String, travelers: Int): Json = {
     val airbnbProperties = List(
       Map(
         "name" -> s"Charming Apartment in $location",
-        "type" -> "Airbnb",
+        "type" -> "Airbnb", 
         "priceRange" -> s"$${80 + travelers * 20}-$${120 + travelers * 30}/night",
         "rating" -> "4.8",
-        "bookingLink" -> s"https://airbnb.com/rooms/${scala.util.Random.nextInt(10000000)}"
+        "bookingLink" -> s"https://airbnb.com/rooms/${Random.nextInt(10000000)}"
       ),
       Map(
         "name" -> s"Modern Loft in $location",
         "type" -> "Airbnb", 
         "priceRange" -> s"$${100 + travelers * 25}-$${150 + travelers * 35}/night",
         "rating" -> "4.9",
-        "bookingLink" -> s"https://airbnb.com/rooms/${scala.util.Random.nextInt(10000000)}"
+        "bookingLink" -> s"https://airbnb.com/rooms/${Random.nextInt(10000000)}"
       ),
       Map(
         "name" -> s"Cozy Studio in $location",
         "type" -> "Airbnb",
         "priceRange" -> s"$${60 + travelers * 15}-$${90 + travelers * 20}/night",
         "rating" -> "4.7",
-        "bookingLink" -> s"https://airbnb.com/rooms/${scala.util.Random.nextInt(10000000)}"
+        "bookingLink" -> s"https://airbnb.com/rooms/${Random.nextInt(10000000)}"
       )
     )
     
@@ -132,21 +222,21 @@ class MockMCPServer(
         "type" -> "Hotel",
         "priceRange" -> s"$${120 + travelers * 30}-$${180 + travelers * 40}/night",
         "rating" -> "4.6",
-        "bookingLink" -> s"https://booking.com/hotel/${location.toLowerCase.replace(" ", "-")}/${scala.util.Random.nextInt(10000)}.html"
+        "bookingLink" -> s"https://booking.com/hotel/${location.toLowerCase.replace(" ", "-")}/${Random.nextInt(10000)}.html"
       ),
       Map(
         "name" -> s"City Center Inn $location",
         "type" -> "Hotel",
         "priceRange" -> s"$${90 + travelers * 20}-$${140 + travelers * 30}/night",
         "rating" -> "4.5",
-        "bookingLink" -> s"https://booking.com/hotel/${location.toLowerCase.replace(" ", "-")}/${scala.util.Random.nextInt(10000)}.html"
+        "bookingLink" -> s"https://booking.com/hotel/${location.toLowerCase.replace(" ", "-")}/${Random.nextInt(10000)}.html"
       ),
       Map(
         "name" -> s"Boutique Stay $location",
         "type" -> "Guesthouse",
         "priceRange" -> s"$${70 + travelers * 15}-$${110 + travelers * 25}/night",
         "rating" -> "4.8",
-        "bookingLink" -> s"https://booking.com/hotel/${location.toLowerCase.replace(" ", "-")}/${scala.util.Random.nextInt(10000)}.html"
+        "bookingLink" -> s"https://booking.com/hotel/${location.toLowerCase.replace(" ", "-")}/${Random.nextInt(10000)}.html"
       )
     )
     
@@ -164,24 +254,17 @@ class MockMCPServer(
     val hotelProperties = List(
       Map(
         "name" -> s"Luxury Resort $location",
-        "type" -> "Hotel",
+        "type" -> "Resort",
         "priceRange" -> s"$${200 + travelers * 50}-$${300 + travelers * 60}/night",
         "rating" -> "5.0",
-        "bookingLink" -> s"https://hotels.com/hotel/${location.toLowerCase.replace(" ", "-")}/${scala.util.Random.nextInt(10000)}.html"
+        "bookingLink" -> s"https://hotels.com/hotel/${location.toLowerCase.replace(" ", "-")}/${Random.nextInt(10000)}.html"
       ),
       Map(
         "name" -> s"Business Hotel $location",
-        "type" -> "Hotel",
+        "type" -> "Business Hotel",
         "priceRange" -> s"$${110 + travelers * 25}-$${160 + travelers * 35}/night",
         "rating" -> "4.4",
-        "bookingLink" -> s"https://hotels.com/hotel/${location.toLowerCase.replace(" ", "-")}/${scala.util.Random.nextInt(10000)}.html"
-      ),
-      Map(
-        "name" -> s"Budget Hostel $location",
-        "type" -> "Hostel",
-        "priceRange" -> s"$${30 + travelers * 10}-$${60 + travelers * 15}/night",
-        "rating" -> "4.2",
-        "bookingLink" -> s"https://hotels.com/hotel/${location.toLowerCase.replace(" ", "-")}/${scala.util.Random.nextInt(10000)}.html"
+        "bookingLink" -> s"https://hotels.com/hotel/${location.toLowerCase.replace(" ", "-")}/${Random.nextInt(10000)}.html"
       )
     )
     
@@ -194,217 +277,27 @@ class MockMCPServer(
       "source" -> "hotel_search".asJson
     )
   }
-  
-  /**
-   * Handle tool invocation requests.
-   */
-  private def handleToolInvocation(toolName: String, arguments: Json): Json = {
-    toolName match {
-      case "airbnb_search" =>
-        val location = arguments.hcursor.downField("location").as[String].getOrElse("Unknown")
-        val checkIn = arguments.hcursor.downField("checkIn").as[String].getOrElse("2024-06-15")
-        val checkOut = arguments.hcursor.downField("checkOut").as[String].getOrElse("2024-06-18")
-        val travelers = arguments.hcursor.downField("travelers").as[Int].getOrElse(2)
-        
-        generateAirbnbResults(location, checkIn, checkOut, travelers)
-        
-      case "booking_search" =>
-        val location = arguments.hcursor.downField("location").as[String].getOrElse("Unknown")
-        val checkIn = arguments.hcursor.downField("checkIn").as[String].getOrElse("2024-06-15")
-        val checkOut = arguments.hcursor.downField("checkOut").as[String].getOrElse("2024-06-18")
-        val travelers = arguments.hcursor.downField("travelers").as[Int].getOrElse(2)
-        
-        generateBookingResults(location, checkIn, checkOut, travelers)
-        
-      case "hotel_search" =>
-        val location = arguments.hcursor.downField("location").as[String].getOrElse("Unknown")
-        val checkIn = arguments.hcursor.downField("checkIn").as[String].getOrElse("2024-06-15")
-        val checkOut = arguments.hcursor.downField("checkOut").as[String].getOrElse("2024-06-18")
-        val travelers = arguments.hcursor.downField("travelers").as[Int].getOrElse(2)
-        
-        generateHotelResults(location, checkIn, checkOut, travelers)
-        
-      case _ =>
-        Json.obj(
-          "error" -> s"Unknown tool: $toolName".asJson,
-          "content" -> Json.arr()
-        )
-    }
-  }
-  
-  /**
-   * Define the available tools.
-   */
-  private def getAvailableTools: List[MCPToolDefinition] = List(
-    MCPToolDefinition(
-      name = "airbnb_search",
-      description = "Search Airbnb for vacation rentals and accommodations",
-      inputSchema = Json.obj(
-        "type" -> "object".asJson,
-        "properties" -> Json.obj(
-          "location" -> Json.obj(
-            "type" -> "string".asJson,
-            "description" -> "Location to search for accommodations".asJson
-          ),
-          "checkIn" -> Json.obj(
-            "type" -> "string".asJson,
-            "description" -> "Check-in date (YYYY-MM-DD)".asJson
-          ),
-          "checkOut" -> Json.obj(
-            "type" -> "string".asJson,
-            "description" -> "Check-out date (YYYY-MM-DD)".asJson
-          ),
-          "travelers" -> Json.obj(
-            "type" -> "integer".asJson,
-            "description" -> "Number of travelers".asJson
-          )
-        ),
-        "required" -> Json.arr("location".asJson, "checkIn".asJson, "checkOut".asJson, "travelers".asJson)
-      )
-    ),
-    MCPToolDefinition(
-      name = "booking_search",
-      description = "Search booking platforms for hotels and accommodations",
-      inputSchema = Json.obj(
-        "type" -> "object".asJson,
-        "properties" -> Json.obj(
-          "location" -> Json.obj(
-            "type" -> "string".asJson,
-            "description" -> "Location to search for accommodations".asJson
-          ),
-          "checkIn" -> Json.obj(
-            "type" -> "string".asJson,
-            "description" -> "Check-in date (YYYY-MM-DD)".asJson
-          ),
-          "checkOut" -> Json.obj(
-            "type" -> "string".asJson,
-            "description" -> "Check-out date (YYYY-MM-DD)".asJson
-          ),
-          "travelers" -> Json.obj(
-            "type" -> "integer".asJson,
-            "description" -> "Number of travelers".asJson
-          )
-        ),
-        "required" -> Json.arr("location".asJson, "checkIn".asJson, "checkOut".asJson, "travelers".asJson)
-      )
-    ),
-    MCPToolDefinition(
-      name = "hotel_search",
-      description = "Search specialized hotel booking engines",
-      inputSchema = Json.obj(
-        "type" -> "object".asJson,
-        "properties" -> Json.obj(
-          "location" -> Json.obj(
-            "type" -> "string".asJson,
-            "description" -> "Location to search for accommodations".asJson
-          ),
-          "checkIn" -> Json.obj(
-            "type" -> "string".asJson,
-            "description" -> "Check-in date (YYYY-MM-DD)".asJson
-          ),
-          "checkOut" -> Json.obj(
-            "type" -> "string".asJson,
-            "description" -> "Check-out date (YYYY-MM-DD)".asJson
-          ),
-          "travelers" -> Json.obj(
-            "type" -> "integer".asJson,
-            "description" -> "Number of travelers".asJson
-          )
-        ),
-        "required" -> Json.arr("location".asJson, "checkIn".asJson, "checkOut".asJson, "travelers".asJson)
-      )
-    )
-  )
-  
-  /**
-   * Handle JSON-RPC requests.
-   */
-  private def handleRequest(request: JSONRPCRequest): IO[JSONRPCResponse] = {
-    IO.delay {
-      request.method match {
-        case "tools/list" =>
-          JSONRPCResponse(
-            id = request.id,
-            result = Some(MCPToolListResponse(getAvailableTools).asJson)
-          )
-          
-        case "tools/call" =>
-          request.params match {
-            case Some(params) =>
-              val toolName = params.hcursor.downField("name").as[String].getOrElse("")
-              val arguments = params.hcursor.downField("arguments").as[Json].getOrElse(Json.obj())
-              
-              val result = handleToolInvocation(toolName, arguments)
-              
-              JSONRPCResponse(
-                id = request.id,
-                result = Some(MCPToolResult(
-                  content = List(MCPContent("text", Some(result.spaces2), None, None)),
-                  isError = Some(false)
-                ).asJson)
-              )
-              
-            case None =>
-              JSONRPCResponse(
-                id = request.id,
-                error = Some(JSONRPCError(-32602, "Invalid params"))
-              )
-          }
-          
-        case _ =>
-          JSONRPCResponse(
-            id = request.id,
-            error = Some(JSONRPCError(-32601, s"Method not found: ${request.method}"))
-          )
-      }
-    }
-  }
-  
-  /**
-   * Create the HTTP routes for the MCP server.
-   */
-  private val routes = HttpRoutes.of[IO] {
-    case req @ Method.POST -> Root =>
-      for {
-        jsonRequest <- req.as[JSONRPCRequest]
-        response <- handleRequest(jsonRequest)
-        resp <- Ok(response.asJson)
-      } yield resp
-  }
-  
-  /**
-   * Start the mock MCP server.
-   */
-  def start: Resource[IO, Unit] = {
-    Port.fromInt(port) match {
-      case Some(serverPort) =>
-        EmberServerBuilder.default[IO]
-          .withHost(ipv4"0.0.0.0")
-          .withPort(serverPort)
-          .withHttpApp(routes.orNotFound)
-          .build
-          .map(_ => ())
-      case None =>
-        Resource.eval(IO.raiseError(new IllegalArgumentException(s"Invalid port: $port")))
-    }
-  }
 }
 
-object MockMCPServer {
+/**
+ * Main class for running the Mock MCP Server as a standalone application.
+ */
+object MockMCPServerMain extends App {
+  val port = if (args.length > 0) args(0).toInt else 9012
   
-  /**
-   * Create a mock MCP server resource.
-   */
-  def resource(port: Int = 9011): Resource[IO, MockMCPServer] = {
-    Resource.make(
-      IO.delay(new MockMCPServer(port))
-    )(_ => IO.unit)
+  println(s"Starting Mock MCP Server on port $port...")
+  
+  val program = MockMCPServer.startServer(port).use { _ =>
+    IO.println(s"Mock MCP Server is running on port $port. Press Ctrl+C to stop.") *>
+    IO.never
   }
   
-  /**
-   * Create a mock MCP server and start it.
-   */
-  def startServer(port: Int = 9011): Resource[IO, Unit] = {
-    resource(port).flatMap(_.start)
+  // Run the server
+  import cats.effect.unsafe.implicits.global
+  try {
+    program.unsafeRunSync()
+  } catch {
+    case _: InterruptedException =>
+      println("Mock MCP Server stopped.")
   }
 }

@@ -77,7 +77,7 @@ class MCPConfigSpec extends AnyFreeSpec with Matchers {
     "should create production configuration" in {
       val config = MCPConfig.production
       
-      config.host shouldBe "mcp-server" // Docker service name
+      config.host shouldBe "localhost" // Real MCP server
       config.port shouldBe 9011
       config.timeout shouldBe 60.seconds
       config.maxRetries shouldBe 5
@@ -90,7 +90,7 @@ class MCPConfigSpec extends AnyFreeSpec with Matchers {
       config.timeout should be >(MCPConfig.default.timeout)
       config.maxRetries should be >(MCPConfig.default.maxRetries)
       config.retryDelay should be >(MCPConfig.default.retryDelay)
-      config.host should not be "localhost"
+      config.host shouldBe "localhost" // Same as default for now
     }
   }
 

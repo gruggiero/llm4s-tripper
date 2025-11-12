@@ -294,10 +294,11 @@ object AccommodationSearchService {
   private def parseAccommodationSearchResponse(response: String, originalRequest: AccommodationSearchRequest): IO[List[Stay]] = {
     IO.delay {
       try {
-        // Try to extract JSON from the response
-        val jsonMatch = """\{[\s\S]*\}""".r.findFirstIn(response)
-        
-        jsonMatch match {
+        // Try to extract JSON array or object from the response
+        val arrayMatch = """\[[\s\S]*\]""".r.findFirstIn(response)
+        val objMatch   = """\{[\s\S]*\}""".r.findFirstIn(response)
+
+        (arrayMatch orElse objMatch) match {
           case Some(jsonStr) =>
             // First try to parse as direct accommodation array
             decode[List[StayResponse]](jsonStr) match {
@@ -314,7 +315,7 @@ object AccommodationSearchService {
                   )
                 }
               case Left(_) =>
-                // Try to parse as MCP tool response format
+                // Try to parse as MCP tool response format (object)
                 parseMCPToolResponse(jsonStr, originalRequest)
             }
           case None =>

@@ -1,14 +1,37 @@
 version: '3.8'
 
 services:
+  # Real openbnb-airbnb MCP server for production/development
+  openbnb-airbnb:
+    image: mcp/openbnb-airbnb:latest
+    container_name: openbnb-airbnb-mcp
+    ports:
+      - "9011:9011"
+    environment:
+      - MCP_SERVER_PORT=9011
+      - MCP_SERVER_HOST=0.0.0.0
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9011/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - mcp-network
+    profiles:
+      - production
+      - development
+
+  # Mock MCP server (for testing)
   mock-mcp-server:
     build:
       context: ./docker/mock-mcp-server
       dockerfile: Dockerfile
     ports:
-      - "9011:9011"
+      - "9012:9012"  # Changed port to avoid conflict with real server
     healthcheck:
-      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 9011), timeout=5)"]
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 9012), timeout=5)"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -17,18 +40,8 @@ services:
       - PYTHONUNBUFFERED=1
     networks:
       - mcp-network
-
-  # Optional: Add a real MCP server for future testing
-  # mcp-server:
-  #   image: some-mcp-server:latest
-  #   ports:
-  #     - "9012:9012"
-  #   environment:
-  #     - MCP_SERVER_CONFIG=/config/mcp-config.json
-  #   volumes:
-  #     - ./config:/config
-  #   networks:
-  #     - mcp-network
+    profiles:
+      - test
 
 networks:
   mcp-network:

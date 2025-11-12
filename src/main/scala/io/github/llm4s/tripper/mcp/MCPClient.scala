@@ -90,7 +90,7 @@ class MCPClient(
   private def makeRequest[T: Decoder](request: MCPRequest): IO[T] = {
     val httpRequest = Request[IO](
       method = Method.POST,
-      uri = Uri.unsafeFromString(s"${config.baseUrl}/")
+      uri = Uri.unsafeFromString(s"${config.baseUrl}/mcp")
     ).withEntity(request.asJson)
     .withHeaders(Header.Raw(ci"Content-Type", "application/json"))
 

@@ -21,7 +21,7 @@ class MCPClientSpec extends AnyFreeSpec with Matchers with EitherValues {
   
   def createTestClient(response: MCPResponse): Client[IO] = {
     val routes = HttpRoutes.of[IO] {
-      case req @ POST -> Root =>
+      case req @ POST -> Root / "mcp" =>
         req.as[MCPRequest].flatMap { _ =>
           println(s"Test route returning response: $response")
           Ok(response.asJson)
@@ -37,7 +37,7 @@ class MCPClientSpec extends AnyFreeSpec with Matchers with EitherValues {
   
   def createErrorClient(error: Throwable): Client[IO] = {
     val routes = HttpRoutes.of[IO] {
-      case POST -> Root =>
+      case POST -> Root / "mcp" =>
         IO.raiseError(error)
     }
     Client.fromHttpApp(routes.orNotFound)

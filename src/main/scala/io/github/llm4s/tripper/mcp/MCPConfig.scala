@@ -35,7 +35,7 @@ case class MCPConfig(
 
 object MCPConfig {
   /**
-   * Default configuration for development.
+   * Default configuration for development with real MCP server.
    */
   def default: MCPConfig = MCPConfig()
   
@@ -51,13 +51,30 @@ object MCPConfig {
   )
   
   /**
-   * Configuration for production environment.
+   * Configuration for production environment with real MCP server.
    */
   def production: MCPConfig = MCPConfig(
-    host = "mcp-server", // Use Docker service name
+    host = "localhost", // Real MCP server
     port = 9011,
     timeout = 60.seconds,
     maxRetries = 5,
     retryDelay = 2.seconds
   )
+  
+  /**
+   * Get configuration based on environment variable.
+   * Uses real MCP server in production, mock server for testing.
+   */
+  def fromEnvironment: MCPConfig = {
+    val env = sys.env.get("TRIPPER_ENV").getOrElse("development")
+    val useRealMCP = sys.env.get("USE_REAL_MCP").contains("true")
+    
+    (env.toLowerCase, useRealMCP) match {
+      case ("production", _) => production
+      case ("test", _) => test
+      case ("development", true) => default // Use real MCP server
+      case ("development", false) => test // Use mock server for development
+      case _ => default
+    }
+  }
 }
