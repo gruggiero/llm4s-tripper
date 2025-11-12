@@ -50,7 +50,7 @@ object MockAccommodationProvider {
   /**
    * Generate realistic mock stays for a location and date range.
    */
-  private def generateMockStays(
+  def generateMockStays(
     location: String, 
     checkIn: LocalDate, 
     checkOut: LocalDate,

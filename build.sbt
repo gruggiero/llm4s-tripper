@@ -26,6 +26,7 @@ lazy val  `llm4s-tripper`: Project = (project in file("."))
       
       // HTTP client
       "org.http4s" %% "http4s-ember-client" % "0.23.31",
+      "org.http4s" %% "http4s-ember-server" % "0.23.31",
       "org.http4s" %% "http4s-circe" % "0.23.31",
       "org.http4s" %% "http4s-dsl" % "0.23.31",
       

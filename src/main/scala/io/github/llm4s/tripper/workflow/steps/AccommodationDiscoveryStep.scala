@@ -4,6 +4,7 @@ import cats.effect.IO
 import io.github.llm4s.tripper.domain.*
 import io.github.llm4s.tripper.llm.ConfiguredClients
 import io.github.llm4s.tripper.logging.TripperLogger
+import io.github.llm4s.tripper.mcp.MCPToolRegistry
 import io.github.llm4s.tripper.workflow.TravelPlanningWorkflowContext.*
 
 import scala.concurrent.duration.*
@@ -11,27 +12,29 @@ import scala.concurrent.duration.*
 /**
  * Accommodation discovery step that searches for accommodations across multiple locations.
  * Uses WIO.runIO pattern and implements parallel search for efficiency.
- * Phase 1: Mock accommodation provider, Phase 2: MCP Airbnb integration (future).
+ * Phase 1: Mock accommodation provider, Phase 2: MCP Airbnb integration.
  */
 object AccommodationDiscoveryStep {
 
   /**
    * Default timeout for accommodation discovery operations.
    */
-  val DEFAULT_STEP_TIMEOUT: FiniteDuration = 5.minutes
+  val DEFAULT_STEP_TIMEOUT: FiniteDuration = 10.minutes
 
   /**
-   * Create an accommodation discovery step that searches for accommodations.
+   * Create an accommodation discovery step that searches for accommodations using MCP tools.
+   * Replaces mock accommodation provider with real MCP Airbnb integration.
    * 
-   * @param clients Pre-configured LLM clients (not used in mock phase but kept for consistency)
+   * @param clients Pre-configured LLM clients for tool calling
+   * @param mcpToolRegistry Registry for MCP accommodation tools (Airbnb, etc.)
    * @return WIO step that discovers accommodations and updates state
    */
-  def discoverAccommodations(clients: ConfiguredClients): WIO[State, AccommodationDiscoveryError, State] = {
-    // clients parameter will be used in Phase 2 for MCP Airbnb integration
-    val _ = clients // Suppress unused parameter warning
-    
+  def discoverAccommodations(
+    clients: ConfiguredClients,
+    mcpToolRegistry: MCPToolRegistry
+  ): WIO[State, AccommodationDiscoveryError, State] = {
     WIO.runIO[State] { (state: State) =>
-      executeAccommodationDiscovery(state)
+      executeAccommodationDiscoveryWithMCPTools(state, clients, mcpToolRegistry)
     }.handleEventWithError { (state, event) =>
       event match {
         case Event.AccommodationsFound(stays) =>
@@ -45,30 +48,41 @@ object AccommodationDiscoveryStep {
   }
 
   /**
-   * Execute the accommodation discovery process with timeout and error handling.
+   * Execute the MCP-enabled accommodation discovery process with timeout and error handling.
+   * Attempts to use MCP accommodation tools with graceful fallback to mock provider.
    * 
    * @param state Current workflow state
+   * @param clients Pre-configured LLM clients for tool calling
+   * @param mcpToolRegistry Registry for MCP accommodation tools
    * @return IO containing the discovered accommodations event
    */
-  private def executeAccommodationDiscovery(state: State): IO[Event] = {
+  private def executeAccommodationDiscoveryWithMCPTools(
+    state: State,
+    clients: ConfiguredClients,
+    mcpToolRegistry: MCPToolRegistry
+  ): IO[Event] = {
     state.proposedPlan match {
       case Some(proposedPlan) =>
         for {
           logger <- TripperLogger.forWorkflow[IO]
-          _ <- logger.info(s"Starting accommodation discovery for workflow ${state.workflowId}")
+          _ <- logger.info(s"Starting MCP-enabled accommodation discovery for workflow ${state.workflowId}")
           
           // Extract unique locations and date ranges from the proposed plan
           searchRequests = extractSearchRequests(proposedPlan, state.travelers.length)
           _ <- logger.info(s"Searching accommodations for ${searchRequests.length} location(s)")
           
-          // Perform parallel search
-          accommodations <- MockAccommodationProvider.searchAccommodationsParallel(searchRequests)
+          // Attempt MCP-enabled search with fallback to mock
+          accommodations <- AccommodationSearchService.searchAccommodationsWithMCPTools(
+            searchRequests, 
+            clients, 
+            mcpToolRegistry
+          )
           _ <- logger.info(s"Found ${accommodations.length} accommodations")
           
           event = Event.AccommodationsFound(accommodations)
         } yield event
       case None =>
-        IO.raiseError(new RuntimeException("No proposed plan available for accommodation discovery"))
+        IO.raiseError(new RuntimeException("No proposed plan available for MCP-enabled accommodation discovery"))
     }
   }
 
@@ -76,8 +90,8 @@ object AccommodationDiscoveryStep {
    * Extract unique accommodation search requests from the proposed travel plan.
    * Groups by location and date ranges to avoid duplicate searches.
    * 
-   * @param proposedPlan The travel plan containing days and locations
-   * @param travelerCount Number of travelers
+   * @param proposedPlan The proposed travel plan with itinerary items
+   * @param travelerCount Number of travelers to accommodate
    * @return List of unique accommodation search requests
    */
   private def extractSearchRequests(proposedPlan: ProposedTravelPlan, travelerCount: Int): List[AccommodationSearchRequest] = {
