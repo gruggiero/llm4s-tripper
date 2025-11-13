@@ -178,8 +178,15 @@ Task 5.1 implements a command-line interface for the llm4s-tripper application, 
 
 ### Plan a trip with command-line arguments:
 ```bash
-sbt "run plan -d 'Paris, France' -s 2025-06-01 -e 2025-06-05 \
-  -p 'art,history' -n 'John Doe' -i 'museums,architecture' \
+sbt "runMain io.github.llm4s.tripper.Main plan -d Paris,France -s 2025-06-01 -e 2025-06-05 \
+  -p art,history -n JohnDoe -i museums,architecture \
+  -o my-paris-trip.json"
+```
+
+Or with spaces in names (use escaped quotes):
+```bash
+sbt "runMain io.github.llm4s.tripper.Main plan -d \"Paris, France\" -s 2025-06-01 -e 2025-06-05 \
+  -p art,history -n \"John Doe\" -i museums,architecture \
   -o my-paris-trip.json"
 ```
 
@@ -202,13 +209,13 @@ sbt "run plan -d 'Paris, France' -s 2025-06-01 -e 2025-06-05 \
 }
 
 # Run:
-sbt "run planFromJson -i trip-request.json -o paris-plan.json"
+sbt "runMain io.github.llm4s.tripper.Main planFromJson -i trip-request.json -o paris-plan.json"
 ```
 
 ### Verbose output:
 ```bash
-sbt "run plan -d 'Rome, Italy' -s 2025-07-01 -e 2025-07-07 \
-  -p 'history,food' -n 'Jane Smith' -i 'ancient ruins,cuisine' \
+sbt "runMain io.github.llm4s.tripper.Main plan -d Rome,Italy -s 2025-07-01 -e 2025-07-07 \
+  -p history,food -n JaneSmith -i ancient-ruins,cuisine \
   -v -o rome-trip.json"
 ```
 

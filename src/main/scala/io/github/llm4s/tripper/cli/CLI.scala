@@ -144,14 +144,17 @@ object CLI {
       |  help          Display this help message
       |
       |Examples:
-      |  # Plan a trip to Paris
-      |  sbt "run plan -d 'Paris, France' -s 2025-06-01 -e 2025-06-05 -p 'art,history' -n 'John Doe' -i 'museums,architecture'"
+      |  # Plan a trip to Paris (simple, no spaces)
+      |  sbt "runMain io.github.llm4s.tripper.Main plan -d Paris,France -s 2025-06-01 -e 2025-06-05 -p art,history -n JohnDoe -i museums,architecture"
+      |
+      |  # Plan a trip with spaces in names (use escaped quotes)
+      |  sbt "runMain io.github.llm4s.tripper.Main plan -d \"Paris, France\" -s 2025-06-01 -e 2025-06-05 -p art,history -n \"John Doe\" -i museums,architecture"
       |
       |  # Plan from JSON file
-      |  sbt "run planFromJson -i trip-request.json -o my-trip.json"
+      |  sbt "runMain io.github.llm4s.tripper.Main planFromJson -i trip-request.json -o my-trip.json"
       |
       |For detailed help on a command, use:
-      |  sbt "run <command> --help"
+      |  sbt "runMain io.github.llm4s.tripper.Main <command> --help"
       |""".stripMargin)
   }
 

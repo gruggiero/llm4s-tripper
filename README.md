@@ -50,6 +50,70 @@ sbt test
 sbt run
 ```
 
+## CLI Usage
+
+The application provides a command-line interface for planning trips:
+
+### Plan a trip with command-line arguments:
+```bash
+sbt "runMain io.github.llm4s.tripper.Main plan -d Paris,France -s 2025-06-01 -e 2025-06-05 \
+  -p art,history -n JohnDoe -i museums,architecture \
+  -o my-paris-trip.json"
+```
+
+Or with spaces in names (use escaped quotes):
+```bash
+sbt "runMain io.github.llm4s.tripper.Main plan -d \"Paris, France\" -s 2025-06-01 -e 2025-06-05 \
+  -p art,history -n \"John Doe\" -i museums,architecture \
+  -o my-paris-trip.json"
+```
+
+### Plan from JSON file:
+```bash
+# Create trip-request.json:
+{
+  "from": "New York, USA",
+  "to": "Paris, France",
+  "startDate": "2025-06-01",
+  "endDate": "2025-06-05",
+  "travelers": [
+    {
+      "name": "John Doe",
+      "interests": ["art", "history"],
+      "dietaryRestrictions": [],
+      "mobilityConsiderations": null
+    }
+  ]
+}
+
+# Run:
+sbt "runMain io.github.llm4s.tripper.Main planFromJson -i trip-request.json -o paris-plan.json"
+```
+
+### Verbose output:
+```bash
+sbt "runMain io.github.llm4s.tripper.Main plan -d Rome,Italy -s 2025-07-01 -e 2025-07-07 \
+  -p history,food -n JaneSmith -i ancient-ruins,cuisine \
+  -v -o rome-trip.json"
+```
+
+### Available Commands:
+- `plan`: Plan a trip using command-line arguments
+- `planFromJson`: Plan a trip using a JSON input file
+- `version`: Display version information
+- `help`: Show usage help
+
+### Command Options:
+- `-d, --destination`: Destination (required)
+- `-s, --startDate`: Start date in YYYY-MM-DD format (required)
+- `-e, --endDate`: End date in YYYY-MM-DD format (required)
+- `-p, --preferences`: Comma-separated travel preferences
+- `-n, --name`: Traveler name
+- `-i, --interests`: Comma-separated interests
+- `-o, --output`: Output file path (default: travel-plan.json)
+- `-v, --verbose`: Enable verbose output
+- `-i, --input`: Input JSON file (for planFromJson command)
+
 ## Configuration
 
 Configuration is managed through `application.conf` in `src/main/resources`. See `src/main/resources/reference.conf` for available options.
