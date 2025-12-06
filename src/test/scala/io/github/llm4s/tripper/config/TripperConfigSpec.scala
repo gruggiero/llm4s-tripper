@@ -2,6 +2,7 @@ package io.github.llm4s.tripper.config
 
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.should.Matchers
+import org.llm4s.llmconnect.model.MessageRole
 import scala.concurrent.duration.*
 
 class TripperConfigSpec extends AnyFreeSpec with Matchers {
@@ -74,7 +75,7 @@ class TripperConfigSpec extends AnyFreeSpec with Matchers {
 
       val systemMessage = config.toSystemMessage
 
-      systemMessage.role shouldBe "system"
+      systemMessage.role shouldBe MessageRole.System
       systemMessage.content should include("Role: Expert Travel Planner")
       systemMessage.content should include("Goal: Create comprehensive travel plans")
       systemMessage.content should include("Backstory: 15+ years of experience in travel planning")

@@ -4,7 +4,7 @@ import cats.effect.IO
 import io.github.llm4s.tripper.domain.*
 import io.github.llm4s.tripper.llm.ConfiguredClients
 import io.github.llm4s.tripper.logging.TripperLogger
-import io.github.llm4s.tripper.mcp.MCPToolRegistry
+import io.github.llm4s.tripper.mcp.{MCPToolRegistry, ToolRateLimiterConfig}
 import io.github.llm4s.tripper.workflow.TravelPlanningWorkflowContext.*
 
 import scala.concurrent.duration.*
@@ -72,10 +72,12 @@ object AccommodationDiscoveryStep {
           _ <- logger.info(s"Searching accommodations for ${searchRequests.length} location(s)")
           
           // Attempt MCP-enabled search with fallback to mock
+          toolRateLimiters <- ToolRateLimiterConfig.createDefaultToolLimiters
           accommodations <- AccommodationSearchService.searchAccommodationsWithMCPTools(
             searchRequests, 
             clients, 
-            mcpToolRegistry
+            mcpToolRegistry,
+            toolRateLimiters
           )
           _ <- logger.info(s"Found ${accommodations.length} accommodations")
           

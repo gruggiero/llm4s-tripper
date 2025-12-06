@@ -7,7 +7,7 @@ import io.circe.{Decoder, Json}
 import io.github.llm4s.tripper.domain.*
 import io.github.llm4s.tripper.llm.ConfiguredClients
 import io.github.llm4s.tripper.logging.TripperLogger
-import io.github.llm4s.tripper.mcp.MCPToolRegistry
+import io.github.llm4s.tripper.mcp.{MCPToolRegistry, RateLimiter}
 import org.llm4s.llmconnect.model.{Conversation, CompletionOptions}
 import org.llm4s.llmconnect.model.Completion
 
@@ -36,7 +36,8 @@ object AccommodationSearchService {
   def searchAccommodationsWithMCPTools(
     searchRequests: List[AccommodationSearchRequest],
     clients: ConfiguredClients,
-    mcpToolRegistry: MCPToolRegistry
+    mcpToolRegistry: MCPToolRegistry,
+    toolRateLimiters: Map[String, RateLimiter]
   ): IO[List[Stay]] = {
     for {
       logger <- TripperLogger.forWorkflow[IO]
@@ -44,7 +45,7 @@ object AccommodationSearchService {
       
       // Attempt MCP tool search with fallback handled in individual searches
       mcpResults <- searchRequests.parTraverse { request =>
-        searchSingleAccommodationWithMCPTools(request, clients, mcpToolRegistry)
+        searchSingleAccommodationWithMCPTools(request, clients, mcpToolRegistry, toolRateLimiters)
       }
       
       // Flatten results - now always List[List[Stay]] from parTraverse
@@ -66,7 +67,8 @@ object AccommodationSearchService {
   private def searchSingleAccommodationWithMCPTools(
     request: AccommodationSearchRequest,
     clients: ConfiguredClients,
-    mcpToolRegistry: MCPToolRegistry
+    mcpToolRegistry: MCPToolRegistry,
+    toolRateLimiters: Map[String, RateLimiter]
   ): IO[List[Stay]] = {
     for {
       logger <- TripperLogger.forWorkflow[IO]
@@ -81,7 +83,7 @@ object AccommodationSearchService {
       _ <- logger.debug(s"Built accommodation search prompt for ${request.location}")
       
       // Call LLM with tools and timeout
-      result <- callAccommodationSearchLLMWithTools(prompt, clients, completionOptions, mcpToolRegistry)
+      result <- callAccommodationSearchLLMWithTools(prompt, clients, completionOptions, mcpToolRegistry, toolRateLimiters)
         .timeout(DEFAULT_SEARCH_TIMEOUT)
       _ <- logger.debug(s"Received MCP-enabled accommodation search response for ${request.location}")
       
@@ -117,7 +119,8 @@ object AccommodationSearchService {
     prompt: String, 
     clients: ConfiguredClients, 
     completionOptions: CompletionOptions,
-    mcpToolRegistry: MCPToolRegistry
+    mcpToolRegistry: MCPToolRegistry,
+    toolRateLimiters: Map[String, RateLimiter]
   ): IO[String] = {
     // Create enhanced CompletionOptions with tools
     val enhancedOptions = clients.plannerOptions.copy(tools = completionOptions.tools)
@@ -140,7 +143,7 @@ object AccommodationSearchService {
       )
       
       // Handle tool calls if present
-      finalResponse <- handleAccommodationToolCalling(completion, prompt, clients, completionOptions, mcpToolRegistry)
+      finalResponse <- handleAccommodationToolCalling(completion, prompt, clients, completionOptions, mcpToolRegistry, toolRateLimiters)
       
     } yield finalResponse
   }
@@ -161,7 +164,8 @@ object AccommodationSearchService {
     prompt: String,
     clients: ConfiguredClients,
     completionOptions: CompletionOptions,
-    mcpToolRegistry: MCPToolRegistry
+    mcpToolRegistry: MCPToolRegistry,
+    toolRateLimiters: Map[String, RateLimiter]
   ): IO[String] = {
     val maxIterations = 5 // Prevent infinite loops
     
@@ -174,7 +178,7 @@ object AccommodationSearchService {
       } else {
         currentCompletion.message match {
           case assistantMsg: org.llm4s.llmconnect.model.AssistantMessage if assistantMsg.toolCalls.nonEmpty =>
-            executeAccommodationToolCalls(assistantMsg.toolCalls.toList, mcpToolRegistry).flatMap { toolResults =>
+            executeAccommodationToolCalls(assistantMsg.toolCalls.toList, mcpToolRegistry, toolRateLimiters).flatMap { toolResults =>
               val toolMessages = toolResults.map { case (toolCall, result) =>
                 org.llm4s.llmconnect.model.ToolMessage(
                   toolCallId = toolCall.id,
@@ -182,7 +186,8 @@ object AccommodationSearchService {
                 )
               }
               
-              val updatedConversation = conversation ++ toolMessages
+              // Append the assistant message with tool calls, then the tool results
+              val updatedConversation = (conversation :+ assistantMsg) ++ toolMessages
               
               // Continue conversation with tool results
               for {
@@ -200,17 +205,16 @@ object AccommodationSearchService {
               } yield result
             }
           case _ =>
-            // No tool calls, return final response
-            IO.pure(currentCompletion.toString)
+            // No tool calls, return final response - extract actual message content
+            IO.pure(currentCompletion.message.content)
         }
       }
     }
     
-    // Start with initial conversation
+    // Start with initial conversation (without the first assistant message - iterate will add it)
     val initialConversation = List(
       org.llm4s.llmconnect.model.SystemMessage(AccommodationSearchPrompt.getAccommodationSearcherSystemMessage),
-      org.llm4s.llmconnect.model.UserMessage(prompt),
-      org.llm4s.llmconnect.model.AssistantMessage(Some(completion.toString), completion.message.toolCalls)
+      org.llm4s.llmconnect.model.UserMessage(prompt)
     )
     
     iterate(completion, initialConversation, 0)
@@ -225,7 +229,8 @@ object AccommodationSearchService {
    */
   private def executeAccommodationToolCalls(
     toolCalls: List[org.llm4s.llmconnect.model.ToolCall],
-    mcpToolRegistry: MCPToolRegistry
+    mcpToolRegistry: MCPToolRegistry,
+    toolRateLimiters: Map[String, RateLimiter]
   ): IO[List[(org.llm4s.llmconnect.model.ToolCall, String)]] = {
     
     def executeSingleToolCall(toolCall: org.llm4s.llmconnect.model.ToolCall): IO[(org.llm4s.llmconnect.model.ToolCall, String)] = {
@@ -242,6 +247,11 @@ object AccommodationSearchService {
             // Execute the tool via the ToolFunction interface
             for {
               logger <- TripperLogger.forWorkflow[IO]
+              _ <- toolRateLimiters.get(toolCall.name) match {
+                case Some(rateLimiter) => rateLimiter.acquire
+                case None =>
+                  logger.warn(s"No rate limiter configured for tool '${toolCall.name}', proceeding without throttling")
+              }
               result <- IO.delay {
                 try {
                   // Convert arguments to ujson.Value for tool execution

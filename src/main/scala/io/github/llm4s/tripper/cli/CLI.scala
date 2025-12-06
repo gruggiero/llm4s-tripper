@@ -5,7 +5,9 @@ import cats.effect.unsafe.implicits.global
 import cats.syntax.all.*
 import io.circe.parser.*
 import io.github.llm4s.tripper.domain.*
+import io.github.llm4s.tripper.llm.ConfiguredClients
 import io.github.llm4s.tripper.logging.TripperLogger
+import io.github.llm4s.tripper.mcp.MCPClientManager
 import io.github.llm4s.tripper.workflow.{TravelPlanningWorkflow, WorkflowFactory}
 import io.github.llm4s.tripper.workflow.TravelPlanningWorkflowContext.*
 import mainargs.{main, arg, ParserForMethods, Flag}
@@ -74,8 +76,8 @@ object CLI {
     @arg(short = 'v', doc = "Enable verbose logging")
     verbose: Flag = Flag(false),
     
-    @arg(doc = "Use real MCP tools for enhanced research")
-    useMcpTools: Flag = Flag(false)
+    @arg(doc = "Use mock data instead of real MCP tools (for development/testing)")
+    useMockData: Flag = Flag(false)
   ): Unit = {
     val result = runPlanWorkflow(
       destination,
@@ -88,10 +90,20 @@ object CLI {
       mobility,
       output,
       verbose.value,
-      useMcpTools.value
+      useMockData.value
     )
     
-    result.unsafeRunSync()
+    try {
+      result.unsafeRunSync()
+    } catch {
+      case e: RuntimeException =>
+        System.err.println(s"❌ Error: ${e.getMessage}")
+        System.exit(1)
+      case e: Throwable =>
+        System.err.println(s"❌ Unexpected error: ${e.getMessage}")
+        e.printStackTrace()
+        System.exit(1)
+    }
   }
 
   /**
@@ -117,7 +129,18 @@ object CLI {
     useMcpTools: Flag = Flag(false)
   ): Unit = {
     val result = runPlanFromJsonWorkflow(input, output, verbose.value, useMcpTools.value)
-    result.unsafeRunSync()
+    
+    try {
+      result.unsafeRunSync()
+    } catch {
+      case e: RuntimeException =>
+        System.err.println(s"❌ Error: ${e.getMessage}")
+        System.exit(1)
+      case e: Throwable =>
+        System.err.println(s"❌ Unexpected error: ${e.getMessage}")
+        e.printStackTrace()
+        System.exit(1)
+    }
   }
 
   /**
@@ -171,9 +194,8 @@ object CLI {
     mobilityStr: String,
     outputPath: String,
     verbose: Boolean,
-    useMcpTools: Boolean  // TODO: Use this parameter when real MCP integration is enabled
+    useMockData: Boolean
   ): IO[Unit] = {
-    val _ = useMcpTools  // Suppress unused warning
     for {
       logger <- TripperLogger.forWorkflow[IO]
       
@@ -231,15 +253,36 @@ object CLI {
       
       _ <- displayProgress("Initializing workflow", verbose)
       
-      // Execute workflow
-      result <- TravelPlanningWorkflow.executeWorkflowComposed(initialState)
-        .handleErrorWith { error =>
-          logger.error(s"Workflow execution failed: ${error.getMessage}") *>
-          IO.pure(Left(io.github.llm4s.tripper.workflow.WorkflowError.GenericWorkflowError(
-            error.getMessage,
-            error
-          )))
+      // Select workflow based on mode
+      // DEFAULT: Real MCP tools
+      // WITH --useMockData: Mock data
+      workflowIO: IO[Either[io.github.llm4s.tripper.workflow.WorkflowError, State]] =
+        if (useMockData) {
+          // Mock mode for development/testing
+          for {
+            llmClients <- ConfiguredClients.default
+            workflow = WorkflowFactory.createMockWorkflow(llmClients)
+            result <- TravelPlanningWorkflow.executeWorkflow(initialState, workflow)
+          } yield result
+        } else {
+          // REAL mode (DEFAULT) - uses MCP tools
+          ConfiguredClients.default.flatMap { llmClients =>
+            MCPClientManager.defaultResource.use { mcpClientManager =>
+              for {
+                workflow <- WorkflowFactory.createRealWorkflow(mcpClientManager, llmClients)
+                result <- TravelPlanningWorkflow.executeWorkflow(initialState, workflow)
+              } yield result
+            }
+          }
         }
+
+      result <- workflowIO.handleErrorWith { error =>
+        logger.error(s"Workflow execution failed: ${error.getMessage}") *>
+        IO.pure(Left(io.github.llm4s.tripper.workflow.WorkflowError.GenericWorkflowError(
+          error.getMessage,
+          error
+        )))
+      }
       
       // Process result
       _ <- result match {
@@ -263,9 +306,8 @@ object CLI {
     inputPath: String,
     outputPath: String,
     verbose: Boolean,
-    useMcpTools: Boolean  // TODO: Use this parameter when real MCP integration is enabled
+    useMockData: Boolean
   ): IO[Unit] = {
-    val _ = useMcpTools  // Suppress unused warning
     for {
       logger <- TripperLogger.forWorkflow[IO]
       
@@ -362,15 +404,36 @@ object CLI {
       
       _ <- displayProgress("Initializing workflow", verbose)
       
-      // Execute workflow
-      result <- TravelPlanningWorkflow.executeWorkflowComposed(initialState)
-        .handleErrorWith { error =>
-          logger.error(s"Workflow execution failed: ${error.getMessage}") *>
-          IO.pure(Left(io.github.llm4s.tripper.workflow.WorkflowError.GenericWorkflowError(
-            error.getMessage,
-            error
-          )))
+      // Select workflow based on mode
+      // DEFAULT: Real MCP tools
+      // WITH --useMockData: Mock data
+      workflowIO: IO[Either[io.github.llm4s.tripper.workflow.WorkflowError, State]] =
+        if (useMockData) {
+          // Mock mode for development/testing
+          for {
+            llmClients <- ConfiguredClients.default
+            workflow = WorkflowFactory.createMockWorkflow(llmClients)
+            result <- TravelPlanningWorkflow.executeWorkflow(initialState, workflow)
+          } yield result
+        } else {
+          // REAL mode (DEFAULT) - uses MCP tools
+          ConfiguredClients.default.flatMap { llmClients =>
+            MCPClientManager.defaultResource.use { mcpClientManager =>
+              for {
+                workflow <- WorkflowFactory.createRealWorkflow(mcpClientManager, llmClients)
+                result <- TravelPlanningWorkflow.executeWorkflow(initialState, workflow)
+              } yield result
+            }
+          }
         }
+
+      result <- workflowIO.handleErrorWith { error =>
+        logger.error(s"Workflow execution failed: ${error.getMessage}") *>
+        IO.pure(Left(io.github.llm4s.tripper.workflow.WorkflowError.GenericWorkflowError(
+          error.getMessage,
+          error
+        )))
+      }
       
       // Process result
       _ <- result match {
@@ -435,7 +498,175 @@ object CLI {
       
       _ <- IO.println(s"✅ Travel plan saved to: $outputPath")
       
+      // Also save detailed markdown file
+      markdownPath = if (outputPath.toLowerCase.endsWith(".json")) outputPath.replaceAll("(?i)\\.json$", ".md") else s"$outputPath.md"
+      _ <- saveMarkdownPlan(state, markdownPath, verbose)
+      
     } yield ()
+  }
+
+  private def saveMarkdownPlan(state: State, outputPath: String, verbose: Boolean): IO[Unit] = {
+    for {
+      logger <- TripperLogger.forWorkflow[IO]
+      
+      _ <- if (verbose) logger.info(s"Saving detailed markdown plan to: $outputPath") else IO.unit
+      
+      // Build markdown content
+      markdown = buildMarkdownContent(state)
+      
+      // Write to file
+      _ <- IO.blocking {
+        val path = Paths.get(outputPath)
+        Files.writeString(
+          path,
+          markdown,
+          StandardOpenOption.CREATE,
+          StandardOpenOption.TRUNCATE_EXISTING
+        )
+      }.handleErrorWith { error =>
+        logger.error(s"Failed to write markdown file: ${error.getMessage}") *>
+        IO.raiseError(new RuntimeException(s"Failed to write markdown file: ${error.getMessage}"))
+      }
+      
+      _ <- IO.println(s"📝 Detailed travel plan saved to: $outputPath")
+      
+    } yield ()
+  }
+
+  private def buildMarkdownContent(state: State): String = {
+    val sb = new StringBuilder
+    
+    // Header
+    sb.append("# Travel Plan\n\n")
+    
+    // Trip Overview
+    state.travelBrief match {
+      case Some(brief) =>
+        sb.append("## Trip Overview\n\n")
+        sb.append(s"- **From:** ${brief.from}\n")
+        sb.append(s"- **To:** ${brief.to}\n")
+        sb.append(s"- **Start Date:** ${brief.startDate}\n")
+        sb.append(s"- **End Date:** ${brief.endDate}\n")
+        brief match {
+          case j: JourneyTravelBrief =>
+            j.transportPreference.foreach(t => sb.append(s"- **Transport:** $t\n"))
+            j.additionalNotes.foreach(n => sb.append(s"- **Notes:** $n\n"))
+        }
+        sb.append("\n")
+      case None => ()
+    }
+    
+    // Travelers
+    if (state.travelers.nonEmpty) {
+      sb.append("## Travelers\n\n")
+      state.travelers.foreach { traveler =>
+        sb.append(s"### ${traveler.name}\n\n")
+        if (traveler.interests.nonEmpty) {
+          sb.append(s"- **Interests:** ${traveler.interests.mkString(", ")}\n")
+        }
+        if (traveler.dietaryRestrictions.nonEmpty) {
+          sb.append(s"- **Dietary Restrictions:** ${traveler.dietaryRestrictions.mkString(", ")}\n")
+        }
+        traveler.mobilityConsiderations.foreach { m =>
+          sb.append(s"- **Mobility Considerations:** $m\n")
+        }
+        sb.append("\n")
+      }
+    }
+    
+    // Summary from final plan
+    state.finalPlan.foreach { plan =>
+      sb.append("## Summary\n\n")
+      sb.append(plan.summary)
+      sb.append("\n\n")
+    }
+    
+    // Points of Interest
+    state.itineraryIdeas.foreach { ideas =>
+      sb.append("## Points of Interest\n\n")
+      ideas.overallTheme.foreach { theme =>
+        sb.append(s"**Theme:** $theme\n\n")
+      }
+      ideas.pointsOfInterest.foreach { poi =>
+        sb.append(s"### ${poi.name}\n\n")
+        sb.append(s"- **Location:** ${poi.location}\n")
+        sb.append(s"- **Category:** ${poi.category}\n")
+        poi.estimatedDuration.foreach { d =>
+          sb.append(s"- **Estimated Duration:** $d\n")
+        }
+        sb.append(s"\n${poi.description}\n\n")
+      }
+    }
+    
+    // Research Findings
+    state.poiFindings.foreach { findings =>
+      sb.append("## Research Findings\n\n")
+      findings.findings.foreach { researched =>
+        sb.append(s"### ${researched.pointOfInterest.name}\n\n")
+        sb.append(researched.research)
+        sb.append("\n\n")
+        if (researched.links.nonEmpty) {
+          sb.append("**Links:**\n\n")
+          researched.links.foreach { link =>
+            val title = link.title.getOrElse(link.url)
+            sb.append(s"- [$title](${link.url})\n")
+          }
+          sb.append("\n")
+        }
+      }
+    }
+    
+    // Daily Itinerary
+    state.proposedPlan.orElse(state.finalPlan.map(fp => ProposedTravelPlan(fp.days, fp.summary, ""))).foreach { plan =>
+      sb.append("## Daily Itinerary\n\n")
+      plan.days.zipWithIndex.foreach { case (day, idx) =>
+        sb.append(s"### Day ${idx + 1}: ${day.date} - ${day.locationAndCountry}\n\n")
+        day.notes.foreach { notes =>
+          sb.append(s"*$notes*\n\n")
+        }
+        if (day.activities.nonEmpty) {
+          day.activities.foreach { activity =>
+            val timeStr = activity.time.map(t => s"**$t** - ").getOrElse("")
+            sb.append(s"#### $timeStr${activity.name}\n\n")
+            sb.append(s"📍 *${activity.location}*\n\n")
+            sb.append(s"${activity.description}\n\n")
+            activity.pointOfInterest.foreach { poi =>
+              sb.append(s"> **Category:** ${poi.category}\n")
+              poi.estimatedDuration.foreach { d =>
+                sb.append(s"> **Duration:** $d\n")
+              }
+              sb.append("\n")
+            }
+          }
+        }
+      }
+    }
+    
+    // Accommodations
+    if (state.accommodations.nonEmpty) {
+      sb.append("## Accommodations\n\n")
+      state.accommodations.foreach { stay =>
+        val name = stay.name.getOrElse(s"${stay.accommodationType} in ${stay.location}")
+        sb.append(s"### $name\n\n")
+        sb.append(s"- **Location:** ${stay.location}\n")
+        sb.append(s"- **Type:** ${stay.accommodationType}\n")
+        sb.append(s"- **Check-in:** ${stay.checkIn}\n")
+        sb.append(s"- **Check-out:** ${stay.checkOut}\n")
+        stay.priceRange.foreach { p =>
+          sb.append(s"- **Price Range:** $p\n")
+        }
+        stay.bookingLink.foreach { link =>
+          sb.append(s"- **Booking:** [$link]($link)\n")
+        }
+        sb.append("\n")
+      }
+    }
+    
+    // Footer
+    sb.append("---\n\n")
+    sb.append(s"*Generated by llm4s-tripper | Workflow ID: ${state.workflowId}*\n")
+    
+    sb.toString()
   }
 
   private def displaySummary(state: State, verbose: Boolean): IO[Unit] = {

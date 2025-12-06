@@ -1,15 +1,15 @@
 package io.github.llm4s.tripper.mcp
 
 import cats.effect.{IO, Resource}
+import cats.effect.unsafe.implicits.global
 import cats.implicits._
-import org.http4s._
-import org.http4s.dsl.io._
-import org.http4s.circe._
-import org.http4s.implicits._
-import org.http4s.ember.server.EmberServerBuilder
 import com.comcast.ip4s.{ipv4, Port}
-import io.circe._
+import io.circe.{Json, JsonObject}
 import io.circe.syntax._
+import org.http4s._
+import org.http4s.circe._
+import org.http4s.dsl.io._
+import org.http4s.ember.server.EmberServerBuilder
 import scala.util.Random
 
 /**
@@ -282,22 +282,21 @@ object MockMCPServer {
 /**
  * Main class for running the Mock MCP Server as a standalone application.
  */
-object MockMCPServerMain extends App {
-  val port = if (args.length > 0) args(0).toInt else 9012
-  
-  println(s"Starting Mock MCP Server on port $port...")
-  
-  val program = MockMCPServer.startServer(port).use { _ =>
-    IO.println(s"Mock MCP Server is running on port $port. Press Ctrl+C to stop.") *>
-    IO.never
-  }
-  
-  // Run the server
-  import cats.effect.unsafe.implicits.global
-  try {
-    program.unsafeRunSync()
-  } catch {
-    case _: InterruptedException =>
-      println("Mock MCP Server stopped.")
+object MockMCPServerMain {
+  def main(args: Array[String]): Unit = {
+    val port = args.headOption.map(_.toInt).getOrElse(9012)
+    
+    println(s"Starting Mock MCP Server on port $port...")
+    
+    val program = MockMCPServer.startServer(port).use { _ =>
+      IO.never // Run forever until interrupted
+    }
+    
+    try {
+      program.unsafeRunSync()
+    } catch {
+      case _: InterruptedException =>
+        println("Mock MCP Server stopped.")
+    }
   }
 }

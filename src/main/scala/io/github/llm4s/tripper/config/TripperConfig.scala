@@ -3,7 +3,7 @@ package io.github.llm4s.tripper.config
 import org.llm4s.llmconnect.model.{CompletionOptions, SystemMessage}
 import pureconfig.ConfigReader
 
-import scala.concurrent.duration.FiniteDuration
+import scala.concurrent.duration.{FiniteDuration, DurationInt}
 
 /**
  * Configuration for the tripper application.
@@ -31,7 +31,8 @@ final case class LLMModelConfig(
   provider: String,
   model: String,
   temperature: Double,
-  maxTokens: Int
+  maxTokens: Int,
+  timeout: FiniteDuration = 30.seconds
 ) derives ConfigReader {
   
   /**
@@ -114,4 +115,30 @@ final case class BudgetConfig(
 final case class OpenAIConfig(
   apiKey: String,
   baseUrl: String
+) derives ConfigReader
+
+/**
+ * MCP server configuration.
+ */
+final case class MCPConfig(
+  timeout: FiniteDuration,
+  enabledServers: String
+) derives ConfigReader
+
+final case class MCPToolsRateLimits(
+  braveWebSearch: ToolRateLimit,
+  searchWikipedia: ToolRateLimit
+) derives ConfigReader
+
+final case class ToolRateLimit(
+  minInterval: FiniteDuration
+) derives ConfigReader
+
+/**
+ * API keys configuration for MCP servers.
+ */
+final case class APIKeysConfig(
+  googleMaps: Option[String],
+  braveSearch: Option[String],
+  github: Option[String]
 ) derives ConfigReader

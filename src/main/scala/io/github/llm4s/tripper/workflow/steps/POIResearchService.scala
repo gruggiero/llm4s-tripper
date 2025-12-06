@@ -7,7 +7,7 @@ import io.circe.Decoder
 import io.github.llm4s.tripper.domain.*
 import io.github.llm4s.tripper.llm.ConfiguredClients
 import io.github.llm4s.tripper.logging.TripperLogger
-import io.github.llm4s.tripper.mcp.MCPToolRegistry
+import io.github.llm4s.tripper.mcp.{MCPToolRegistry, RateLimiter}
 import org.llm4s.llmconnect.model.{Conversation, CompletionOptions}
 import org.llm4s.llmconnect.model.Completion
 
@@ -86,7 +86,8 @@ object POIResearchService {
     pois: List[PointOfInterest],
     travelers: List[Traveler],
     clients: ConfiguredClients,
-    mcpToolRegistry: MCPToolRegistry
+    mcpToolRegistry: MCPToolRegistry,
+    toolRateLimiters: Map[String, RateLimiter]
   ): IO[Either[String, PointOfInterestFindings]] = {
     for {
       logger <- TripperLogger.forWorkflow[IO]
@@ -97,7 +98,7 @@ object POIResearchService {
       
       // Research POIs in parallel with semaphore control using MCP tools
       results <- pois.parTraverse { poi =>
-        researchPOIWithMCPTools(poi, travelers, clients, mcpToolRegistry, semaphore)
+        researchPOIWithMCPTools(poi, travelers, clients, mcpToolRegistry, semaphore, toolRateLimiters)
       }
       
       // Separate successful results from failures
@@ -157,11 +158,12 @@ object POIResearchService {
     travelers: List[Traveler],
     clients: ConfiguredClients,
     mcpToolRegistry: MCPToolRegistry,
-    semaphore: cats.effect.std.Semaphore[IO]
+    semaphore: cats.effect.std.Semaphore[IO],
+    toolRateLimiters: Map[String, RateLimiter]
   ): IO[Either[String, ResearchedPointOfInterest]] = {
     // Acquire semaphore permit, execute research, then release permit automatically
     semaphore.permit.use { _ =>
-      researchSinglePOIWithMCPTools(poi, travelers, clients, mcpToolRegistry).attempt.map {
+      researchSinglePOIWithMCPTools(poi, travelers, clients, mcpToolRegistry, toolRateLimiters).attempt.map {
         case Right(result) => Right(result)
         case Left(error) => Left(s"Failed to research ${poi.name} with MCP tools: ${error.getMessage}")
       }
@@ -219,7 +221,8 @@ object POIResearchService {
     poi: PointOfInterest,
     travelers: List[Traveler],
     clients: ConfiguredClients,
-    mcpToolRegistry: MCPToolRegistry
+    mcpToolRegistry: MCPToolRegistry,
+    toolRateLimiters: Map[String, RateLimiter]
   ): IO[ResearchedPointOfInterest] = {
     for {
       logger <- TripperLogger.forWorkflow[IO]
@@ -234,7 +237,7 @@ object POIResearchService {
       _ <- logger.debug(s"Built MCP-enabled research prompt for ${poi.name}")
       
       // Call researcher LLM with tools and timeout
-      result <- callResearcherLLMWithTools(prompt, clients, completionOptions, mcpToolRegistry).timeout(DEFAULT_RESEARCH_TIMEOUT)
+      result <- callResearcherLLMWithTools(prompt, clients, completionOptions, mcpToolRegistry, toolRateLimiters).timeout(DEFAULT_RESEARCH_TIMEOUT)
       _ <- logger.debug(s"Received MCP-enhanced research response for ${poi.name}")
       
       // Parse structured output
@@ -267,8 +270,9 @@ object POIResearchService {
     IO.fromEither(
       clients.researcherClient.complete(conversation, clients.researcherOptions)
         .left.map(err => new RuntimeException(err.toString))
-    ).map {
-      case completion => completion.toString
+    ).map { completion =>
+      // Extract the actual message content, not the Completion case class toString
+      completion.message.content
     }
   }
 
@@ -286,7 +290,8 @@ object POIResearchService {
     prompt: String, 
     clients: ConfiguredClients, 
     completionOptions: CompletionOptions,
-    mcpToolRegistry: MCPToolRegistry
+    mcpToolRegistry: MCPToolRegistry,
+    toolRateLimiters: Map[String, RateLimiter]
   ): IO[String] = {
     // Create enhanced CompletionOptions with tools
     val enhancedOptions = clients.researcherOptions.copy(tools = completionOptions.tools)
@@ -309,7 +314,7 @@ object POIResearchService {
       )
       
       // Handle tool calls if present
-      finalResponse <- handleToolCalling(completion, prompt, clients, completionOptions, mcpToolRegistry)
+      finalResponse <- handleToolCalling(completion, prompt, clients, completionOptions, mcpToolRegistry, toolRateLimiters)
       
     } yield finalResponse
   }
@@ -330,7 +335,8 @@ object POIResearchService {
     prompt: String,
     clients: ConfiguredClients,
     completionOptions: CompletionOptions,
-    mcpToolRegistry: MCPToolRegistry
+    mcpToolRegistry: MCPToolRegistry,
+    toolRateLimiters: Map[String, RateLimiter]
   ): IO[String] = {
     val maxIterations = 5 // Prevent infinite loops
     
@@ -343,7 +349,7 @@ object POIResearchService {
       } else {
         currentCompletion.message match {
           case assistantMsg: org.llm4s.llmconnect.model.AssistantMessage if assistantMsg.toolCalls.nonEmpty =>
-            executeToolCalls(assistantMsg.toolCalls.toList, mcpToolRegistry).flatMap { toolResults =>
+            executeToolCalls(assistantMsg.toolCalls.toList, mcpToolRegistry, toolRateLimiters).flatMap { toolResults =>
               val toolMessages = toolResults.map { case (toolCall, result) =>
                 org.llm4s.llmconnect.model.ToolMessage(
                   toolCallId = toolCall.id,
@@ -351,7 +357,8 @@ object POIResearchService {
                 )
               }
               
-              val updatedConversation = conversation ++ toolMessages
+              // Append the assistant message with tool calls, then the tool results
+              val updatedConversation = (conversation :+ assistantMsg) ++ toolMessages
               
               // Continue conversation with tool results
               for {
@@ -369,17 +376,16 @@ object POIResearchService {
               } yield result
             }
           case _ =>
-            // No tool calls, return final response
-            IO.pure(currentCompletion.toString)
+            // No tool calls, return final response - extract actual message content
+            IO.pure(currentCompletion.message.content)
         }
       }
     }
     
-    // Start with initial conversation
+    // Start with initial conversation (without the first assistant message - iterate will add it)
     val initialConversation = List(
       org.llm4s.llmconnect.model.SystemMessage(POIResearchPrompt.getMCPEnabledResearcherSystemMessage),
-      org.llm4s.llmconnect.model.UserMessage(prompt),
-      org.llm4s.llmconnect.model.AssistantMessage(Some(completion.toString), completion.message.toolCalls)
+      org.llm4s.llmconnect.model.UserMessage(prompt)
     )
     
     iterate(completion, initialConversation, 0)
@@ -394,7 +400,8 @@ object POIResearchService {
    */
   private def executeToolCalls(
     toolCalls: List[org.llm4s.llmconnect.model.ToolCall],
-    mcpToolRegistry: MCPToolRegistry
+    mcpToolRegistry: MCPToolRegistry,
+    toolRateLimiters: Map[String, RateLimiter]
   ): IO[List[(org.llm4s.llmconnect.model.ToolCall, String)]] = {
     
     def executeSingleToolCall(toolCall: org.llm4s.llmconnect.model.ToolCall): IO[(org.llm4s.llmconnect.model.ToolCall, String)] = {
@@ -411,18 +418,51 @@ object POIResearchService {
             // Execute the tool via the ToolFunction interface
             for {
               logger <- TripperLogger.forWorkflow[IO]
+              _ <- logger.debug(s"Executing tool ${toolCall.name} with args: ${toolCall.arguments.render().take(200)}")
+              _ <- toolRateLimiters.get(toolCall.name) match {
+                case Some(rateLimiter) => rateLimiter.acquire
+                case None => IO.unit
+              }
               result <- IO.delay {
                 try {
                   // Convert arguments to ujson.Value for tool execution
                   val argsJson = ujson.read(toolCall.arguments.render())
-                  toolFunction.execute(argsJson) match {
+                  val rawResult = toolFunction.execute(argsJson)
+                  
+                  // Extract JSON content from MCP response format
+                  val extractedResult = rawResult match {
                     case Right(result) =>
-                      result.render()
+                      val rendered = result.render()
+                      println(s"[DEBUG] Tool ${toolCall.name} raw result (first 500 chars): ${rendered.take(500)}")
+                      try {
+                        val resultJson = ujson.read(rendered)
+                        // Check if this looks like an MCP response with content array
+                        if (resultJson.obj.contains("content")) {
+                          val content = resultJson("content").arr
+                          if (content.nonEmpty && content(0).obj.get("type").map(_.str).contains("text")) {
+                            content(0)("text").str
+                          } else {
+                            println(s"[DEBUG] Tool ${toolCall.name} content array structure: ${content.headOption.map(_.render().take(200)).getOrElse("empty")}")
+                            rendered
+                          }
+                        } else {
+                          // Result doesn't have content array, use as-is
+                          println(s"[DEBUG] Tool ${toolCall.name} result has no 'content' key, using raw result")
+                          rendered
+                        }
+                      } catch {
+                        case ex: Exception => 
+                          println(s"[DEBUG] Tool ${toolCall.name} failed to parse result as JSON: ${ex.getMessage}")
+                          rendered
+                      }
                     case Left(error) =>
+                      println(s"[DEBUG] Tool ${toolCall.name} execution returned error: $error")
                       s"Tool execution failed: $error"
                   }
+                  extractedResult
                 } catch {
                   case ex: Exception =>
+                    println(s"[DEBUG] Tool ${toolCall.name} threw exception: ${ex.getMessage}")
                     s"Tool execution error: ${ex.getMessage}"
                 }
               }
@@ -465,15 +505,27 @@ object POIResearchService {
    * @return IO containing parsed ResearchedPointOfInterest
    */
   private def parseResearchResponse(response: String, originalPOI: PointOfInterest): IO[ResearchedPointOfInterest] = {
-    IO.fromEither {
+    for {
+      logger <- TripperLogger.forWorkflow[IO]
+      _ <- logger.debug(s"Raw LLM response for ${originalPOI.name} (first 500 chars): ${response.take(500)}")
+      
       // Extract JSON from response
-      val jsonContent = extractJsonFromResponse(response)
+      jsonContent = extractJsonFromResponse(response)
+      _ <- logger.debug(s"Extracted JSON for ${originalPOI.name} (first 500 chars): ${jsonContent.take(500)}")
       
       // Parse the JSON as research response
-      decode[POIResearchResponse](jsonContent)
-        .map(_.toResearchedPointOfInterest(originalPOI))
-        .left.map(error => new RuntimeException(s"Failed to parse research response: $error"))
-    }
+      result <- IO.fromEither {
+        decode[POIResearchResponse](jsonContent)
+          .map(_.toResearchedPointOfInterest(originalPOI))
+          .left.map { error =>
+            new RuntimeException(
+              s"Failed to parse research response: $error\n" +
+              s"Raw response (first 200 chars): ${response.take(200)}\n" +
+              s"Extracted JSON (first 200 chars): ${jsonContent.take(200)}"
+            )
+          }
+      }
+    } yield result
   }
 
   /**

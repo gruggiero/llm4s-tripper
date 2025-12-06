@@ -2,7 +2,7 @@ package io.github.llm4s.tripper.llm
 
 import cats.effect.IO
 import io.github.llm4s.tripper.config.{LLMModelConfig, PersonaConfig, TripperConfig}
-import org.llm4s.llmconnect.{LLM, LLMClient}
+import org.llm4s.llmconnect.{LLMConnect, LLMClient}
 import org.llm4s.llmconnect.config.{OpenAIConfig, ProviderConfig}
 import org.llm4s.llmconnect.model.{Conversation, Message}
 import org.llm4s.llmconnect.provider.LLMProvider
@@ -31,7 +31,10 @@ object LLMClientFactory {
 
       val provider: LLMProvider = mapProviderString(modelConfig.provider)
       val config: ProviderConfig = createProviderConfig(modelConfig)
-      LLM.client(provider, config)
+      LLMConnect.getClient(provider, config) match {
+        case Right(client) => client
+        case Left(err) => throw new LLMClientCreationError(s"Failed to create LLM client: $err", new RuntimeException(err.toString))
+      }
     }.handleErrorWith { error =>
       IO.raiseError(LLMClientCreationError(s"Failed to create LLM client: ${error.getMessage}", error))
     }
@@ -91,11 +94,15 @@ object LLMClientFactory {
   }
 
   /**
-   * Create OpenAI configuration using environment variables.
-   */
+    * Create OpenAI configuration using environment variables.
+    */
   private def createOpenAIConfig(modelConfig: LLMModelConfig): OpenAIConfig = {
     try {
-      OpenAIConfig.fromEnv(modelConfig.model)
+      OpenAIConfig.fromEnv(modelConfig.model) match {
+        case Right(config) => config
+        case Left(err) =>
+          throw new LLMClientCreationError(s"Failed to create OpenAI config: $err", new RuntimeException(err.toString))
+      }
     } catch {
       case e: IllegalArgumentException =>
         // Sanitize details to avoid leaking env var names/values while preserving original cause

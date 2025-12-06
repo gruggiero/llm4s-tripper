@@ -118,6 +118,33 @@ object ConfigLoader {
   }
   
   /**
+   * Validate MCP configuration.
+   */
+  private def validateMCPConfig(config: MCPConfig): Unit = {
+    require(config.timeout.toMillis > 0, s"MCP timeout must be positive, got ${config.timeout}")
+    require(config.enabledServers.nonEmpty, s"MCP enabledServers cannot be empty")
+    
+    // Validate that enabled servers is a valid comma-separated list
+    val serverNames = config.enabledServers.split(",").map(_.trim).filter(_.nonEmpty)
+    require(serverNames.nonEmpty, s"MCP enabledServers must contain at least one valid server name")
+    
+    // Validate server names against known servers
+    val knownServers = Set("google-maps", "brave-search", "wikipedia", "puppeteer", "openbnb-airbnb", "airbnb", "fetch")
+    val invalidServers = serverNames.filterNot(knownServers.contains)
+    require(invalidServers.isEmpty, s"MCP enabledServers contains unknown servers: ${invalidServers.mkString(", ")}")
+  }
+  
+  /**
+   * Validate API keys configuration.
+   */
+  private def validateAPIKeysConfig(config: APIKeysConfig): Unit = {
+    // API keys are optional (can be None for development), but if present they should be non-empty
+    config.googleMaps.foreach(key => require(key.nonEmpty, "Google Maps API key cannot be empty"))
+    config.braveSearch.foreach(key => require(key.nonEmpty, "Brave Search API key cannot be empty"))
+    config.github.foreach(key => require(key.nonEmpty, "GitHub API key cannot be empty"))
+  }
+  
+  /**
    * Load OpenAI-specific configuration.
    */
   def loadOpenAI: IO[OpenAIConfig] = {
@@ -135,6 +162,48 @@ object ConfigLoader {
         IO.raiseError(ConfigurationError(s"OpenAI configuration parsing failed: ${e.getMessage}"))
       case e: Exception =>
         IO.raiseError(ConfigurationError(s"Failed to load OpenAI configuration: ${e.getMessage}"))
+    }
+  }
+
+  /**
+   * Load MCP-specific configuration.
+   */
+  def loadMCP: IO[MCPConfig] = {
+    IO.delay {
+      val config = ConfigFactory.load()
+      ConfigSource.fromConfig(config).at("mcp").load[MCPConfig] match {
+        case Right(mcpConfig) => 
+          validateMCPConfig(mcpConfig)
+          mcpConfig
+        case Left(failures) => 
+          throw new ConfigReaderException[MCPConfig](failures)
+      }
+    }.handleErrorWith {
+      case e: ConfigReaderException[_] =>
+        IO.raiseError(ConfigurationError(s"MCP configuration parsing failed: ${e.getMessage}"))
+      case e: Exception =>
+        IO.raiseError(ConfigurationError(s"Failed to load MCP configuration: ${e.getMessage}"))
+    }
+  }
+
+  /**
+   * Load API keys configuration.
+   */
+  def loadAPIKeys: IO[APIKeysConfig] = {
+    IO.delay {
+      val config = ConfigFactory.load()
+      ConfigSource.fromConfig(config).at("api-keys").load[APIKeysConfig] match {
+        case Right(apiKeysConfig) => 
+          validateAPIKeysConfig(apiKeysConfig)
+          apiKeysConfig
+        case Left(failures) => 
+          throw new ConfigReaderException[APIKeysConfig](failures)
+      }
+    }.handleErrorWith {
+      case e: ConfigReaderException[_] =>
+        IO.raiseError(ConfigurationError(s"API keys configuration parsing failed: ${e.getMessage}"))
+      case e: Exception =>
+        IO.raiseError(ConfigurationError(s"Failed to load API keys configuration: ${e.getMessage}"))
     }
   }
   
@@ -164,6 +233,47 @@ object ConfigLoader {
   private def validateOpenAIConfig(config: OpenAIConfig): Unit = {
     require(config.apiKey.nonEmpty, "OpenAI API key cannot be empty. Set OPENAI_API_KEY environment variable.")
     require(config.baseUrl.nonEmpty, "OpenAI base URL cannot be empty")
+  }
+  
+  /**
+   * Load MCP configuration from a specific Config object.
+   * Made public for testing purposes.
+   */
+  def loadMCPFromConfig(config: Config): MCPConfig = {
+    ConfigSource.fromConfig(config).at("mcp").load[MCPConfig] match {
+      case Right(mcpConfig) => 
+        validateMCPConfig(mcpConfig)
+        mcpConfig
+      case Left(failures) => 
+        throw new ConfigReaderException[MCPConfig](failures)
+    }
+  }
+  
+  /**
+   * Load API keys configuration from a specific Config object.
+   * Made public for testing purposes.
+   */
+  def loadAPIKeysFromConfig(config: Config): APIKeysConfig = {
+    ConfigSource.fromConfig(config).at("api-keys").load[APIKeysConfig] match {
+      case Right(apiKeysConfig) => 
+        validateAPIKeysConfig(apiKeysConfig)
+        apiKeysConfig
+      case Left(failures) => 
+        throw new ConfigReaderException[APIKeysConfig](failures)
+    }
+  }
+
+  /**
+   * Load MCP tools rate limits configuration.
+   */
+  def loadMCPToolsRateLimits: IO[MCPToolsRateLimits] = {
+    IO.delay {
+      val config = ConfigFactory.load()
+      ConfigSource.fromConfig(config).at("mcp-tools").load[MCPToolsRateLimits] match {
+        case Right(rateLimits) => rateLimits
+        case Left(failures)    => throw new ConfigReaderException[MCPToolsRateLimits](failures)
+      }
+    }
   }
 }
 

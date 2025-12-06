@@ -92,7 +92,7 @@ object TravelPlanGenerationService {
       clients.plannerClient.complete(conversation, enhancedOptions)
         .left.map(err => new RuntimeException(err.toString))
     ).map {
-      case completion => completion.toString
+      case completion => completion.content
     }
   }
 

@@ -2,217 +2,100 @@ package io.github.llm4s.tripper.mcp
 
 import cats.effect.IO
 import cats.effect.kernel.Resource
-import org.llm4s.toolapi._
+import io.circe.Json
+import org.llm4s.toolapi.ToolFunction
 import org.llm4s.llmconnect.model.CompletionOptions
-
-import java.util.concurrent.atomic.AtomicReference
+import org.llm4s.mcp.MCPServerConfig
 
 /**
- * Registry for managing MCP-backed tools with caching and filtering capabilities.
- * 
- * Provides a centralized way to discover, load, and manage tools from MCP servers,
- * converting them to llm4s ToolFunction format and integrating with CompletionOptions.
- * 
- * @param transport The MCP transport for communicating with the server
- * @param mcpConfig Configuration for tool filtering and behavior
- * @param adapter The tool adapter for converting MCP tools to llm4s format
+ * Registry for MCP tools using llm4s native client.
+ * Uses MCPClientManagerLike trait for testability.
  */
-class MCPToolRegistry private[mcp](
-  private val transport: MCPTransport,
-  private val mcpConfig: MCPConfig,
-  private val adapter: MCPToolAdapter
-) {
+class MCPToolRegistry(clientManager: MCPClientManagerLike) {
 
-  private val cachedTools = new AtomicReference[Seq[ToolFunction[?, ?]]](Seq.empty)
-  private val lastRefreshTime = new AtomicReference[Long](0L)
-  
   /**
-   * Initialize the registry and discover available tools from the MCP server.
-   * 
-   * @return IO[Unit] that completes when initialization is done
+   * Constructor for backward compatibility with existing code.
    */
-  def initialize: IO[Unit] = {
-    for {
-      _ <- IO.delay(adapter.initialize())
-      tools <- IO.delay(adapter.getTools())
-      filteredTools <- IO.delay(filterTools(tools))
-      _ <- IO.delay(cachedTools.set(filteredTools))
-      _ <- IO.delay(lastRefreshTime.set(System.currentTimeMillis()))
-    } yield ()
-  }.handleErrorWith { error =>
-    IO.delay {
-      println(s"Failed to initialize MCP tool registry: ${error.getMessage}")
-      // Keep empty cache - graceful degradation
-      cachedTools.set(Seq.empty)
+  def this(clientManager: MCPClientManager) = {
+    this(clientManager: MCPClientManagerLike)
+  }
+
+  /**
+   * List all available tools from connected MCP servers.
+   */
+  def listTools: IO[List[MCPTool]] = IO.blocking {
+    clientManager.getAllTools.map { tool =>
+      MCPTool(
+        name = tool.name,
+        description = tool.description,
+        inputSchema = Json.obj() // Simplified - extract from tool definition
+      )
     }
   }
 
   /**
-   * Get all available tools as a sequence of ToolFunction instances.
-   * 
-   * @return Sequence of available tools (empty if not initialized or server unavailable)
+   * Invoke a tool by name with given arguments.
    */
-  def getTools: IO[Seq[ToolFunction[?, ?]]] = {
-    IO.delay(cachedTools.get())
-  }
-
-  /**
-   * Get tools formatted for llm4s CompletionOptions.
-   * 
-   * @return CompletionOptions containing the available tools
-   */
-  def getCompletionOptions: IO[CompletionOptions] = {
-    getTools.map { tools =>
-      CompletionOptions(tools = tools)
+  def invokeTool(toolName: String, arguments: Json): IO[MCPToolResult] = IO.blocking {
+    val allTools = clientManager.getAllTools
+    allTools.find(_.name == toolName) match {
+      case Some(tool) =>
+        // Execute the tool using llm4s native execution
+        val result = tool.asInstanceOf[ToolFunction[Any, Any]]
+          .execute(arguments.noSpaces) // Pass JSON string as input
+        MCPToolResult(
+          content = List(MCPContent(
+            `type` = "text",
+            text = Some(result.toString)
+          )),
+          isError = Some(false)
+        )
+      case None =>
+        MCPToolResult(
+          content = List(MCPContent(
+            `type` = "text", 
+            text = Some(s"Tool not found: $toolName")
+          )),
+          isError = Some(true),
+          error = Some(s"Tool not found: $toolName")
+        )
     }
   }
 
-  /**
-   * Get a specific tool by name.
-   * 
-   * @param toolName The name of the tool to retrieve
-   * @return Option containing the tool if found
-   */
-  def getTool(toolName: String): IO[Option[ToolFunction[?, ?]]] = {
-    getTools.map(_.find(_.name == toolName))
+  // Compatibility methods for existing production code
+  def getTools: IO[List[ToolFunction[?, ?]]] = IO.delay {
+    clientManager.getAllTools
   }
 
-  /**
-   * Check if a specific tool is available.
-   * 
-   * @param toolName The name of the tool to check
-   * @return Boolean indicating if the tool is available
-   */
-  def hasTool(toolName: String): IO[Boolean] = {
-    getTool(toolName).map(_.isDefined)
-  }
-
-  /**
-   * Refresh the tool cache by re-discovering tools from the MCP server.
-   * 
-   * @return IO[Unit] that completes when refresh is done
-   */
-  def refresh: IO[Unit] = {
-    for {
-      _ <- IO.delay(adapter.close()) // Clean up current state
-      _ <- initialize // Re-initialize
-    } yield ()
-  }
-
-  /**
-   * Health check for the MCP transport.
-   * 
-   * @return IO[Boolean] indicating health status
-   */
-  def healthCheck: IO[Boolean] = {
-    transport.healthCheck()
-  }
-
-  /**
-   * Get the last time the tool cache was refreshed.
-   * 
-   * @return Timestamp in milliseconds of last refresh
-   */
-  def getLastRefreshTime: IO[Long] = {
-    IO.delay(lastRefreshTime.get())
-  }
-
-  /**
-   * Get the number of currently cached tools.
-   * 
-   * @return Number of tools in the cache
-   */
-  def getToolCount: IO[Int] = {
-    IO.delay(cachedTools.get().size)
-  }
-
-  /**
-   * Close the registry and release resources.
-   */
-  def close: IO[Unit] = {
-    IO.delay {
-      cachedTools.set(Seq.empty)
-      lastRefreshTime.set(0L)
-      adapter.close()
-    }
-  }
-
-  /**
-   * Filter tools based on the configuration's enabledTools set.
-   * 
-   * @param tools The complete list of tools from the adapter
-   * @return Filtered list of tools
-   */
-  private def filterTools(tools: Seq[ToolFunction[?, ?]]): Seq[ToolFunction[?, ?]] = {
-    if (mcpConfig.enabledTools.isEmpty) {
-      tools
-    } else {
-      tools.filter(tool => mcpConfig.isToolEnabled(tool.name))
-    }
+  def getCompletionOptions: IO[CompletionOptions] = IO.delay {
+    CompletionOptions(
+      temperature = 0.7,
+      topP = 1.0,
+      maxTokens = Some(4000),
+      tools = clientManager.getAllTools  // Include actual MCP tools
+    )
   }
 }
 
 object MCPToolRegistry {
-
+  
   /**
-   * Create a resource that manages an MCPToolRegistry lifecycle.
-   * 
-   * @param mcpConfig Configuration for the MCP connection
-   * @return Resource that provides an initialized MCPToolRegistry
+   * Create a managed resource for MCP tool registry with default configuration.
    */
-  def resource(mcpConfig: MCPConfig): Resource[IO, MCPToolRegistry] = {
+  def defaultResource: Resource[IO, MCPToolRegistry] = {
     for {
-      transport <- MCPTransport.create(mcpConfig)
-      adapter = MCPToolAdapter(transport)
-      registry <- Resource.make(
-        IO.delay(new MCPToolRegistry(transport, mcpConfig, adapter))
-      )(
-        registry => registry.close.handleErrorWith(error => 
-          IO.delay(println(s"Error closing MCP tool registry: ${error.getMessage}"))
-        )
-      )
-      _ <- Resource.make(registry.initialize)(_ => IO.unit) // Initialize on acquire
+      clientManager <- MCPClientManager.defaultResource
+      registry = new MCPToolRegistry(clientManager)
     } yield registry
   }
 
   /**
-   * Create a registry with default configuration.
-   * 
-   * @return Resource that provides an initialized MCPToolRegistry
+   * Create a managed resource for MCP tool registry with custom servers.
    */
-  def defaultResource: Resource[IO, MCPToolRegistry] = {
-    resource(MCPConfig.default)
-  }
-
-  /**
-   * Create a registry for testing.
-   * 
-   * @return Resource that provides an initialized MCPToolRegistry for testing
-   */
-  def testResource: Resource[IO, MCPToolRegistry] = {
-    resource(MCPConfig.test)
-  }
-
-  /**
-   * Create a registry with a custom MCP client (for testing/mocking).
-   * 
-   * @param mcpClient The MCP client to use
-   * @param mcpConfig Configuration for the registry
-   * @return Resource that provides an initialized MCPToolRegistry
-   */
-  def withClientResource(mcpClient: MCPClient, mcpConfig: MCPConfig): Resource[IO, MCPToolRegistry] = {
-    // Create a transport that wraps the MCP client for backward compatibility
-    val transport = JsonRpcTransport(mcpClient.httpClient, mcpConfig)
-    val adapter = MCPToolAdapter(transport)
-    Resource.make(
-      for {
-        registry <- IO.delay(new MCPToolRegistry(transport, mcpConfig, adapter))
-        _ <- registry.initialize
-      } yield registry
-    )(
-      registry => registry.close.handleErrorWith(error => 
-        IO.delay(println(s"Error closing MCP tool registry: ${error.getMessage}"))
-      )
-    )
+  def resource(serverConfigs: List[MCPServerConfig]): Resource[IO, MCPToolRegistry] = {
+    for {
+      clientManager <- MCPClientManager.resource(serverConfigs)
+      registry = new MCPToolRegistry(clientManager)
+    } yield registry
   }
 }

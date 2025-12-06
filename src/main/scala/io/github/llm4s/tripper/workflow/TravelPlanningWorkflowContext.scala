@@ -35,6 +35,25 @@ object TravelPlanningWorkflowContext extends WorkflowContext { ctx =>
     completed: Boolean
   )
 
+  object TravelPlanningState {
+    /**
+     * Create an empty state for workflow initialization.
+     */
+    def empty: TravelPlanningState = TravelPlanningState(
+      workflowId = "",
+      startTime = LocalDateTime.now(),
+      travelBrief = None,
+      travelers = List.empty,
+      itineraryIdeas = None,
+      poiFindings = None,
+      proposedPlan = None,
+      accommodations = List.empty,
+      finalPlan = None,
+      errors = List.empty,
+      completed = false
+    )
+  }
+
   // Type alias for workflows4s compatibility
   type State = TravelPlanningState
 

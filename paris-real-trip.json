@@ -1,0 +1,13 @@
+{
+  "workflowId" : "workflow-227b54b3-7aaf-4548-b9c0-56d222ba55fd",
+  "from" : "Current Location",
+  "to" : "Paris,France",
+  "startDate" : "2025-06-01",
+  "endDate" : "2025-06-05",
+  "travelerCount" : 1,
+  "poiCount" : 15,
+  "dayCount" : 0,
+  "accommodationCount" : 0,
+  "completed" : false,
+  "summary" : "Plan in progress"
+}

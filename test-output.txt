@@ -1,0 +1,603 @@
+[info] welcome to sbt 1.11.7 (Homebrew Java 22.0.1)
+[info] loading settings for project llm4s-tripper-build-build-build from metals.sbt...
+[info] loading project definition from /home/gruggiero/git/rs/llm4s-tripper/project/project/project
+[info] loading settings for project llm4s-tripper-build-build from metals.sbt...
+[info] loading project definition from /home/gruggiero/git/rs/llm4s-tripper/project/project
+[success] Generated .bloop/llm4s-tripper-build-build.json
+[success] Total time: 2 s, completed Nov 28, 2025, 7:39:42 PM
+[info] loading settings for project llm4s-tripper-build from metals.sbt, plugins.sbt...
+[info] loading project definition from /home/gruggiero/git/rs/llm4s-tripper/project
+[success] Generated .bloop/llm4s-tripper-build.json
+[success] Total time: 1 s, completed Nov 28, 2025, 7:39:43 PM
+[info] loading settings for project llm4s-tripper from build.sbt...
+[info] loading settings for project workflows4s-build-build-build from metals.sbt...
+[info] loading project definition from /home/gruggiero/git/business4s/workflows4s/project/project/project
+[info] loading settings for project workflows4s-build-build from metals.sbt...
+[info] loading project definition from /home/gruggiero/git/business4s/workflows4s/project/project
+[success] Generated .bloop/workflows4s-build-build.json
+[success] Total time: 1 s, completed Nov 28, 2025, 7:39:45 PM
+[info] loading settings for project workflows4s-build from metals.sbt, plugins.sbt...
+[info] loading project definition from /home/gruggiero/git/business4s/workflows4s/project
+[success] Generated .bloop/workflows4s-build.json
+[success] Total time: 1 s, completed Nov 28, 2025, 7:39:46 PM
+[info] loading settings for project workflows4s from build.sbt...
+[info] loading settings for project llm4s-build-build-build from metals.sbt...
+[info] loading project definition from /home/gruggiero/git/llm4s/llm4s/project/project/project
+[info] loading settings for project llm4s-build-build from metals.sbt...
+[info] loading project definition from /home/gruggiero/git/llm4s/llm4s/project/project
+[success] Generated .bloop/llm4s-build-build.json
+[success] Total time: 1 s, completed Nov 28, 2025, 7:39:48 PM
+[info] loading settings for project llm4s-build from metals.sbt, plugins.sbt...
+[info] loading project definition from /home/gruggiero/git/llm4s/llm4s/project
+[success] Generated .bloop/llm4s-build.json
+[success] Total time: 1 s, completed Nov 28, 2025, 7:39:49 PM
+[info] loading settings for project root from build.sbt...
+[info] resolving key references (23061 settings) ...
+[info] set current project to llm4s-tripper (in build file:/home/gruggiero/git/rs/llm4s-tripper/)
+[warn] javaOptions will be ignored, fork is set to false
+
+llm4s-tripper - AI-powered travel planning
+
+Commands:
+  plan          Plan a trip with command-line arguments
+  planFromJson  Plan a trip from a JSON input file
+  version       Display version information
+  help          Display this help message
+
+Examples:
+  # Plan a trip to Paris (simple, no spaces)
+  sbt "runMain io.github.llm4s.tripper.Main plan -d Paris,France -s 2025-06-01 -e 2025-06-05 -p art,history -n JohnDoe -i museums,architecture"
+
+  # Plan a trip with spaces in names (use escaped quotes)
+  sbt "runMain io.github.llm4s.tripper.Main plan -d \"Paris, France\" -s 2025-06-01 -e 2025-06-05 -p art,history -n \"John Doe\" -i museums,architecture"
+
+  # Plan from JSON file
+  sbt "runMain io.github.llm4s.tripper.Main planFromJson -i trip-request.json -o my-trip.json"
+
+For detailed help on a command, use:
+  sbt "runMain io.github.llm4s.tripper.Main <command> --help"
+
+llm4s-tripper version 0.1.0-SNAPSHOT
+A travel planning agent built with llm4s and workflows4s
+[info] AccommodationDiscoveryStepTest:
+[info] AccommodationDiscoveryStep
+[info]   discoverAccommodations
+[info]   - should have updated signature requiring MCPToolRegistry (Task 4.5 replacement)
+[info]   Error Handling
+[info]   - should define all error types
+[info]   - should handle error types as AccommodationDiscoveryError
+19:39:53,041 |-INFO in ch.qos.logback.classic.LoggerContext[default] - This is logback-classic version 1.5.18
+19:39:53,042 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5af7edc - No custom configurators were discovered as a service.
+19:39:53,042 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5af7edc - Trying to configure with ch.qos.logback.classic.joran.SerializedModelConfigurator
+19:39:53,042 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5af7edc - Constructed configurator of type class ch.qos.logback.classic.joran.SerializedModelConfigurator
+19:39:53,043 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.scmo]
+19:39:53,043 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback.scmo]
+19:39:53,071 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5af7edc - ch.qos.logback.classic.joran.SerializedModelConfigurator.configure() call lasted 1 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+19:39:53,071 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5af7edc - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+19:39:53,072 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5af7edc - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+19:39:53,096 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+19:39:53,096 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback.xml] at [file:/home/gruggiero/git/rs/llm4s-tripper/target/scala-3.7.3/classes/logback.xml]
+19:39:53,125 |-WARN in ch.qos.logback.classic.util.DefaultJoranConfigurator@7673f861 - Resource [logback.xml] occurs multiple times on the classpath.
+19:39:53,125 |-WARN in ch.qos.logback.classic.util.DefaultJoranConfigurator@7673f861 - Resource [logback.xml] occurs at [file:/home/gruggiero/git/llm4s/llm4s/target/scala-3.7.1/classes/logback.xml]
+19:39:53,125 |-WARN in ch.qos.logback.classic.util.DefaultJoranConfigurator@7673f861 - Resource [logback.xml] occurs at [file:/home/gruggiero/git/rs/llm4s-tripper/target/scala-3.7.3/classes/logback.xml]
+19:39:53,371 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [STDOUT]
+19:39:53,371 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+19:39:53,401 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+19:39:53,542 |-INFO in ch.qos.logback.core.ConsoleAppender[STDOUT] - BEWARE: Writing to the console can be very slow. Avoid logging to the 
+19:39:53,542 |-INFO in ch.qos.logback.core.ConsoleAppender[STDOUT] - console in production environments, especially in high volume systems.
+19:39:53,542 |-INFO in ch.qos.logback.core.ConsoleAppender[STDOUT] - See also https://logback.qos.ch/codes.html#slowConsole
+19:39:53,542 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [io.github.llm4s.tripper] to DEBUG
+19:39:53,542 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [io.github.llm4s.tripper.workflow] to INFO
+19:39:53,543 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [io.github.llm4s.tripper.llm] to INFO
+19:39:53,543 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [io.github.llm4s.tripper.config] to INFO
+19:39:53,545 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.http4s] to INFO
+19:39:53,545 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [cats.effect] to INFO
+19:39:53,545 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.llm4s] to INFO
+19:39:53,545 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+19:39:53,545 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [STDOUT] to Logger[ROOT]
+19:39:53,546 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@59f7b821 - End of configuration.
+19:39:53,546 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@6e611558 - Registering current configuration as safe fallback point
+19:39:53,546 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5af7edc - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 474 milliseconds. ExecutionStatus=DO_NOT_INVOKE_NEXT_IF_ANY
+
+2025-11-28 19:39:53.684 [pool-28-thread-2] INFO  o.testcontainers.images.PullPolicy - Image pull policy will be performed by: DefaultPullPolicy()
+2025-11-28 19:39:53.694 [pool-28-thread-2] INFO  o.t.utility.ImageNameSubstitutor - Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+2025-11-28 19:39:53.724 [pool-28-thread-2] INFO  o.testcontainers.DockerClientFactory - Testcontainers version: 1.21.1
+2025-11-28 19:39:53.892 [io-compute-6] INFO  org.llm4s.mcp.MCPClientImpl - MCPClientImpl created for server: test-server-1
+2025-11-28 19:39:53.913 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-55af6f18-a1cb-4fc8-a405-30bebe003c76
+2025-11-28 19:39:53.914 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: workflow-55af6f18-a1cb-4fc8-a405-30bebe003c76
+2025-11-28 19:39:53.914 [io-compute-6] INFO  org.llm4s.mcp.StdioTransportImpl - StdioTransport(test-server-1) initialized with command: bash -c #!/bin/bash
+while IFS= read -r line; do
+  echo '{"jsonrpc":"2.0","id":"test","result":{"tools":[{"name":"test-server-1-test","description":"Test tool","inputSchema":{"type":"object"}}]}}'
+done
+2025-11-28 19:39:53.915 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: workflow-55af6f18-a1cb-4fc8-a405-30bebe003c76
+2025-11-28 19:39:53.916 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:53.916 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:53.921 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Configuration loaded from application.conf
+2025-11-28 19:39:53.922 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - LLM client created: provider=openai, model=gpt-4
+2025-11-28 19:39:53.924 [io-compute-7] DEBUG i.g.l.tripper.logging.TripperLogger - LLM completion: provider=openai, model=gpt-4, promptTokens=100, completionTokens=50
+2025-11-28 19:39:53.924 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:53.925 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:53.925 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Workflow step started: workflowId=workflow-123, step=poi-discovery
+2025-11-28 19:39:53.926 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:53.926 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Workflow step completed: workflowId=workflow-123, step=poi-discovery, duration=1500ms
+2025-11-28 19:39:53.926 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:53.931 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-fb6d6b5e-f577-4cbd-8a57-53e6e8476849
+2025-11-28 19:39:53.931 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: workflow-fb6d6b5e-f577-4cbd-8a57-53e6e8476849
+2025-11-28 19:39:53.933 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: workflow-fb6d6b5e-f577-4cbd-8a57-53e6e8476849
+2025-11-28 19:39:53.933 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:53.932 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:53.935 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:53.935 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:53.937 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:53.943 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:53.944 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:53.948 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:53.949 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:53.949 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:53.949 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 4 days planned
+2025-11-28 19:39:53.950 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:53.939 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 3 days planned
+2025-11-28 19:39:53.942 [io-compute-11] INFO  org.llm4s.mcp.MCPClientImpl - MCPClientImpl created for server: test-server-1
+2025-11-28 19:39:53.954 [io-compute-11] INFO  org.llm4s.mcp.StdioTransportImpl - StdioTransport(test-server-1) initialized with command: bash -c #!/bin/bash
+while IFS= read -r line; do
+  echo '{"jsonrpc":"2.0","id":"test","result":{"tools":[{"name":"test-server-1-test","description":"Test tool","inputSchema":{"type":"object"}}]}}'
+done
+2025-11-28 19:39:53.937 [io-compute-1] ERROR i.g.l.tripper.logging.TripperLogger - Workflow step failed: workflowId=workflow-123, step=poi-discovery
+java.lang.RuntimeException: Test error
+	at io.github.llm4s.tripper.logging.LoggerSpec.$init$$$anonfun$2$$anonfun$6$$anonfun$1(LoggerSpec.scala:112)
+	at org.scalatest.Transformer.apply$$anonfun$1(Transformer.scala:22)
+	at org.scalatest.OutcomeOf.outcomeOf(OutcomeOf.scala:85)
+	at org.scalatest.OutcomeOf.outcomeOf$(OutcomeOf.scala:31)
+	at org.scalatest.OutcomeOf$.outcomeOf(OutcomeOf.scala:104)
+	at org.scalatest.Transformer.apply(Transformer.scala:22)
+	at org.scalatest.Transformer.apply(Transformer.scala:21)
+	at org.scalatest.freespec.AnyFreeSpecLike$$anon$1.apply(AnyFreeSpecLike.scala:424)
+	at org.scalatest.TestSuite.withFixture(TestSuite.scala:196)
+	at org.scalatest.TestSuite.withFixture$(TestSuite.scala:138)
+	at org.scalatest.freespec.AnyFreeSpec.withFixture(AnyFreeSpec.scala:1739)
+	at org.scalatest.freespec.AnyFreeSpecLike.invokeWithFixture$1(AnyFreeSpecLike.scala:430)
+	at org.scalatest.freespec.AnyFreeSpecLike.runTest$$anonfun$1(AnyFreeSpecLike.scala:434)
+	at org.scalatest.SuperEngine.runTestImpl(Engine.scala:306)
+	at org.scalatest.freespec.AnyFreeSpecLike.runTest(AnyFreeSpecLike.scala:434)
+	at org.scalatest.freespec.AnyFreeSpecLike.runTest$(AnyFreeSpecLike.scala:49)
+	at org.scalatest.freespec.AnyFreeSpec.runTest(AnyFreeSpec.scala:1739)
+	at org.scalatest.freespec.AnyFreeSpecLike.runTests$$anonfun$1(AnyFreeSpecLike.scala:493)
+	at org.scalatest.SuperEngine.traverseSubNodes$1$$anonfun$1(Engine.scala:413)
+	at scala.runtime.function.JProcedure1.apply(JProcedure1.java:15)
+	at scala.runtime.function.JProcedure1.apply(JProcedure1.java:10)
+	at scala.collection.immutable.List.foreach(List.scala:334)
+	at org.scalatest.SuperEngine.traverseSubNodes$1(Engine.scala:429)
+	at org.scalatest.SuperEngine.runTestsInBranch(Engine.scala:390)
+	at org.scalatest.SuperEngine.traverseSubNodes$1$$anonfun$1(Engine.scala:427)
+	at scala.runtime.function.JProcedure1.apply(JProcedure1.java:15)
+	at scala.runtime.function.JProcedure1.apply(JProcedure1.java:10)
+	at scala.collection.immutable.List.foreach(List.scala:334)
+	at org.scalatest.SuperEngine.traverseSubNodes$1(Engine.scala:429)
+	at org.scalatest.SuperEngine.runTestsInBranch(Engine.scala:390)
+	at org.scalatest.SuperEngine.traverseSubNodes$1$$anonfun$1(Engine.scala:427)
+	at scala.runtime.function.JProcedure1.apply(JProcedure1.java:15)
+	at scala.runtime.function.JProcedure1.apply(JProcedure1.java:10)
+	at scala.collection.immutable.List.foreach(List.scala:334)
+	at org.scalatest.SuperEngine.traverseSubNodes$1(Engine.scala:429)
+	at org.scalatest.SuperEngine.runTestsInBranch(Engine.scala:396)
+	at org.scalatest.SuperEngine.runTestsImpl(Engine.scala:475)
+	at org.scalatest.freespec.AnyFreeSpecLike.runTests(AnyFreeSpecLike.scala:493)
+	at org.scalatest.freespec.AnyFreeSpecLike.runTests$(AnyFreeSpecLike.scala:49)
+	at org.scalatest.freespec.AnyFreeSpec.runTests(AnyFreeSpec.scala:1739)
+	at org.scalatest.Suite.run(Suite.scala:1114)
+	at org.scalatest.Suite.run$(Suite.scala:564)
+	at org.scalatest.freespec.AnyFreeSpec.org$scalatest$freespec$AnyFreeSpecLike$$super$run(AnyFreeSpec.scala:1739)
+	at org.scalatest.freespec.AnyFreeSpecLike.run$$anonfun$1(AnyFreeSpecLike.scala:537)
+	at org.scalatest.SuperEngine.runImpl(Engine.scala:535)
+	at org.scalatest.freespec.AnyFreeSpecLike.run(AnyFreeSpecLike.scala:537)
+	at org.scalatest.freespec.AnyFreeSpecLike.run$(AnyFreeSpecLike.scala:49)
+	at org.scalatest.freespec.AnyFreeSpec.run(AnyFreeSpec.scala:1739)
+	at org.scalatest.tools.Framework.org$scalatest$tools$Framework$$runSuite(Framework.scala:321)
+	at org.scalatest.tools.Framework$ScalaTestTask.execute(Framework.scala:517)
+	at sbt.TestRunner.runTest$1(TestFramework.scala:153)
+	at sbt.TestRunner.run(TestFramework.scala:168)
+	at sbt.TestFramework$$anon$3$$anonfun$$lessinit$greater$1.$anonfun$apply$1(TestFramework.scala:336)
+	at sbt.TestFramework$.sbt$TestFramework$$withContextLoader(TestFramework.scala:296)
+	at sbt.TestFramework$$anon$3$$anonfun$$lessinit$greater$1.apply(TestFramework.scala:336)
+	at sbt.TestFramework$$anon$3$$anonfun$$lessinit$greater$1.apply(TestFramework.scala:336)
+	at sbt.TestFunction.apply(TestFramework.scala:348)
+	at sbt.Tests$.$anonfun$toTask$1(Tests.scala:436)
+	at sbt.std.Transform$$anon$3.$anonfun$apply$2(Transform.scala:47)
+	at sbt.std.Transform$$anon$4.work(Transform.scala:69)
+	at sbt.Execute.$anonfun$submit$2(Execute.scala:283)
+	at sbt.internal.util.ErrorHandling$.wideConvert(ErrorHandling.scala:24)
+	at sbt.Execute.work(Execute.scala:292)
+	at sbt.Execute.$anonfun$submit$1(Execute.scala:283)
+	at sbt.ConcurrentRestrictions$$anon$4.$anonfun$submitValid$1(ConcurrentRestrictions.scala:265)
+	at sbt.CompletionService$$anon$2.call(CompletionService.scala:65)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1570)
+2025-11-28 19:39:53.955 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:53.971 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - POIs discovered: count=8, location=Paris, France
+2025-11-28 19:39:53.955 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:53.972 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:53.973 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Travel plan generated: days=5, activities=12
+2025-11-28 19:39:53.974 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:53.974 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:53.974 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:53.974 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:53.975 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:53.976 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:53.976 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:53.976 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:53.976 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: workflow-fb6d6b5e-f577-4cbd-8a57-53e6e8476849
+2025-11-28 19:39:53.976 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: workflow-55af6f18-a1cb-4fc8-a405-30bebe003c76
+2025-11-28 19:39:53.976 [io-compute-11] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: workflow-55af6f18-a1cb-4fc8-a405-30bebe003c76
+2025-11-28 19:39:53.976 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: workflow-fb6d6b5e-f577-4cbd-8a57-53e6e8476849
+2025-11-28 19:39:53.977 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-dec45d88-35e2-4f8c-908c-8715d859d84d
+2025-11-28 19:39:53.977 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: workflow-dec45d88-35e2-4f8c-908c-8715d859d84d
+2025-11-28 19:39:53.977 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: workflow-dec45d88-35e2-4f8c-908c-8715d859d84d
+2025-11-28 19:39:53.977 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 3 days planned
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:53.978 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: workflow-dec45d88-35e2-4f8c-908c-8715d859d84d
+2025-11-28 19:39:53.979 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: workflow-dec45d88-35e2-4f8c-908c-8715d859d84d
+2025-11-28 19:39:53.979 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-d3a71441-07c7-492f-be5a-71cb94fd6a9f
+2025-11-28 19:39:53.979 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: workflow-d3a71441-07c7-492f-be5a-71cb94fd6a9f
+2025-11-28 19:39:53.979 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: workflow-d3a71441-07c7-492f-be5a-71cb94fd6a9f
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 3 days planned
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:53.980 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:53.981 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: workflow-d3a71441-07c7-492f-be5a-71cb94fd6a9f
+2025-11-28 19:39:53.981 [io-compute-10] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: workflow-d3a71441-07c7-492f-be5a-71cb94fd6a9f
+2025-11-28 19:39:53.981 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: test-workflow-no-brief
+2025-11-28 19:39:53.981 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: test-workflow-no-brief
+2025-11-28 19:39:53.981 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: test-workflow-no-brief
+2025-11-28 19:39:53.981 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:53.981 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:53.981 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 0 POIs found
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 0 POIs researched
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 0 days planned
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: test-workflow-no-brief
+2025-11-28 19:39:53.982 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: test-workflow-no-brief
+✅ Travel plan saved to: /tmp/cli-test-12054798887593009879.json
+
+============================================================
+TRAVEL PLAN SUMMARY
+============================================================
+
+📍 From: Current Location → To: Paris, France
+2025-11-28 19:39:54.012 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-e16f4439-75dd-45a5-9ebc-6319e9655331
+2025-11-28 19:39:54.026 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: workflow-e16f4439-75dd-45a5-9ebc-6319e9655331
+2025-11-28 19:39:54.027 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: workflow-e16f4439-75dd-45a5-9ebc-6319e9655331
+2025-11-28 19:39:54.027 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:54.028 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:54.028 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:54.028 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:54.029 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:54.029 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:54.029 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:54.030 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:54.030 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 3 days planned
+2025-11-28 19:39:54.030 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:54.031 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:54.031 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:54.031 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:54.032 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:54.033 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:54.033 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: workflow-e16f4439-75dd-45a5-9ebc-6319e9655331
+2025-11-28 19:39:54.033 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: workflow-e16f4439-75dd-45a5-9ebc-6319e9655331
+📅 Dates: 2025-06-01 to 2025-06-05
+
+🎯 Points of Interest: 8 locations
+2025-11-28 19:39:54.042 [io-compute-5] INFO  i.g.l.tripper.logging.TripperLogger - Workflow step started: workflowId=wf1, step=step1
+2025-11-28 19:39:54.064 [io-compute-6] INFO  i.g.l.tripper.logging.TripperLogger - Workflow step started: workflowId=wf2, step=step2
+2025-11-28 19:39:54.065 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Workflow step completed: workflowId=wf1, step=step1, duration=1000ms
+2025-11-28 19:39:54.065 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Workflow step completed: workflowId=wf2, step=step2, duration=1500ms
+
+📋 Itinerary: 4 days planned
+
+🏨 Accommodations: 1 options
+
+============================================================
+✨ Your personalized travel plan is ready!
+============================================================
+
+2025-11-28 19:39:54.086 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-3755bb0e-c352-47bf-8b64-1d724e1472b5
+2025-11-28 19:39:54.086 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-3755bb0e-c352-47bf-8b64-1d724e1472b5
+2025-11-28 19:39:54.086 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: workflow-3755bb0e-c352-47bf-8b64-1d724e1472b5
+2025-11-28 19:39:54.086 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: workflow-3755bb0e-c352-47bf-8b64-1d724e1472b5
+2025-11-28 19:39:54.086 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:54.086 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:54.086 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 3 days planned
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: workflow-3755bb0e-c352-47bf-8b64-1d724e1472b5
+2025-11-28 19:39:54.087 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: workflow-3755bb0e-c352-47bf-8b64-1d724e1472b5
+2025-11-28 19:39:54.102 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Workflow completed successfully: workflow-3755bb0e-c352-47bf-8b64-1d724e1472b5
+2025-11-28 19:39:54.111 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-27b1a9f5-37ea-4126-b0fd-a19b2d63a927
+2025-11-28 19:39:54.111 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: workflow-27b1a9f5-37ea-4126-b0fd-a19b2d63a927
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: workflow-27b1a9f5-37ea-4126-b0fd-a19b2d63a927
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 3 days planned
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:54.112 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:54.113 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:54.113 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: workflow-27b1a9f5-37ea-4126-b0fd-a19b2d63a927
+2025-11-28 19:39:54.113 [io-compute-6] ERROR i.g.l.tripper.logging.TripperLogger - Invalid start date format: invalid-date. Use YYYY-MM-DD format.
+2025-11-28 19:39:54.113 [io-compute-4] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: workflow-27b1a9f5-37ea-4126-b0fd-a19b2d63a927
+2025-11-28 19:39:54.114 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-634c6d57-d4da-4061-8a82-7a1689e4bd41
+2025-11-28 19:39:54.114 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: workflow-634c6d57-d4da-4061-8a82-7a1689e4bd41
+2025-11-28 19:39:54.114 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: workflow-634c6d57-d4da-4061-8a82-7a1689e4bd41
+2025-11-28 19:39:54.114 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:54.114 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:54.114 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:54.114 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:54.114 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:54.114 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:54.114 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:54.114 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:54.114 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 3 days planned
+2025-11-28 19:39:54.115 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:54.115 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:54.115 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:54.115 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:54.115 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:54.115 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:54.115 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: workflow-634c6d57-d4da-4061-8a82-7a1689e4bd41
+2025-11-28 19:39:54.115 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: workflow-634c6d57-d4da-4061-8a82-7a1689e4bd41
+2025-11-28 19:39:54.117 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-2ec6a37e-3bad-4cbd-a051-6c1ec15cdee3
+❌ Error: Invalid start date: Text 'invalid-date' could not be parsed at index 02025-11-28 19:39:54.117 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: workflow-2ec6a37e-3bad-4cbd-a051-6c1ec15cdee3
+
+2025-11-28 19:39:54.117 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: workflow-2ec6a37e-3bad-4cbd-a051-6c1ec15cdee3
+2025-11-28 19:39:54.117 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:54.117 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:54.117 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:54.117 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:54.117 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:54.118 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:54.118 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:54.118 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:54.118 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 3 days planned
+2025-11-28 19:39:54.118 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:54.118 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:54.118 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:54.118 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:54.118 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:54.118 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:54.118 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: workflow-2ec6a37e-3bad-4cbd-a051-6c1ec15cdee3
+2025-11-28 19:39:54.118 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: workflow-2ec6a37e-3bad-4cbd-a051-6c1ec15cdee3
+2025-11-28 19:39:54.119 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-2e5700f0-d32f-4c83-99f5-c0518c27ebb6
+2025-11-28 19:39:54.119 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: workflow-2e5700f0-d32f-4c83-99f5-c0518c27ebb6
+2025-11-28 19:39:54.119 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: workflow-2e5700f0-d32f-4c83-99f5-c0518c27ebb6
+2025-11-28 19:39:54.119 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:54.119 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:54.119 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:54.119 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:54.119 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:54.121 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:54.121 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:54.121 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:54.121 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 3 days planned
+2025-11-28 19:39:54.121 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:54.121 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:54.122 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:54.122 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:54.122 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:54.122 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:54.122 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: workflow-2e5700f0-d32f-4c83-99f5-c0518c27ebb6
+2025-11-28 19:39:54.122 [io-compute-7] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: workflow-2e5700f0-d32f-4c83-99f5-c0518c27ebb6
+2025-11-28 19:39:54.126 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-172ab87b-c5be-4c58-bf92-7f1b4f329d91
+2025-11-28 19:39:54.126 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: workflow-172ab87b-c5be-4c58-bf92-7f1b4f329d91
+2025-11-28 19:39:54.126 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: workflow-172ab87b-c5be-4c58-bf92-7f1b4f329d91
+2025-11-28 19:39:54.126 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 4 days planned
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:54.127 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:54.128 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: workflow-172ab87b-c5be-4c58-bf92-7f1b4f329d91
+2025-11-28 19:39:54.128 [io-compute-1] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: workflow-172ab87b-c5be-4c58-bf92-7f1b4f329d91
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-89ed22be-b9d8-4213-b304-a628af09713c
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: workflow-89ed22be-b9d8-4213-b304-a628af09713c
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: workflow-89ed22be-b9d8-4213-b304-a628af09713c
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 4 days planned
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:54.129 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:54.130 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:54.130 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: workflow-89ed22be-b9d8-4213-b304-a628af09713c
+2025-11-28 19:39:54.130 [io-compute-2] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: workflow-89ed22be-b9d8-4213-b304-a628af09713c
+2025-11-28 19:39:54.133 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: workflow-280e7e08-c973-44d3-ad06-67b65e24e933
+2025-11-28 19:39:54.133 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: workflow-280e7e08-c973-44d3-ad06-67b65e24e933
+2025-11-28 19:39:54.133 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: workflow-280e7e08-c973-44d3-ad06-67b65e24e933
+2025-11-28 19:39:54.133 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:54.133 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:54.133 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 10 POIs found
+2025-11-28 19:39:54.133 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:54.134 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:54.134 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 10 POIs researched
+2025-11-28 19:39:54.134 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:54.134 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:54.134 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 3 days planned
+2025-11-28 19:39:54.134 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:54.134 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:54.134 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:54.134 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:54.134 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:54.134 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:54.134 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: workflow-280e7e08-c973-44d3-ad06-67b65e24e933
+2025-11-28 19:39:54.134 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: workflow-280e7e08-c973-44d3-ad06-67b65e24e933
+[info] TravelerSpec:
+[info] Travelers.empty
+[info] - should create an empty travelers collection
+[info] Travelers.toPromptContribution
+[info] - should return default message for empty travelers
+[info] - should format single traveler correctly
+[info] - should include dietary restrictions when present
+[info] - should format multiple travelers correctly
+[info] ConfigLoaderSpec:
+[info] ConfigLoader
+[info] - load valid configuration
+[info] - fail on missing required fields
+[info] - fail on invalid temperature values
+[info] - fail on empty persona fields
+[info] - fail on invalid workflow configuration
+[info] - handle environment variable overrides
+[info] ConfigLoader.loadOpenAI
+[info] - load valid OpenAI configuration
+[info] - fail on missing API key
+[info] - fail on empty API key
+2025-11-28 19:39:54.157 [io-compute-11] INFO  org.llm4s.mcp.StdioTransportImpl - StdioTransport(test-server-1) starting new process: bash -c #!/bin/bash
+while IFS= read -r line; do
+  echo '{"jsonrpc":"2.0","id":"test","result":{"tools":[{"name":"test-server-1-test","description":"Test tool","inputSchema":{"type":"object"}}]}}'
+done
+2025-11-28 19:39:54.158 [io-compute-6] INFO  org.llm4s.mcp.StdioTransportImpl - StdioTransport(test-server-1) starting new process: bash -c #!/bin/bash
+while IFS= read -r line; do
+  echo '{"jsonrpc":"2.0","id":"test","result":{"tools":[{"name":"test-server-1-test","description":"Test tool","inputSchema":{"type":"object"}}]}}'
+done
+[info] TravelPlanningWorkflowE2ETests:
+[info] TravelPlanningWorkflow E2E Tests
+[info]   Complete workflow composition
+[info]   - should create valid composed workflow
+[info]   - should execute all steps in correct order
+[info]   - should flow state correctly through all steps
+[info]   - should generate events at each step
+[info]   Error handling and resilience
+[info]   - should handle missing travel brief gracefully
+[info]   - should handle workflow timeout
+[info]   - should collect metrics during execution
+[info]   Integration with individual steps
+[info]   - should integrate with POIDiscoveryStep
+[info]   - should integrate with POIResearchStep
+[info]   - should integrate with TravelPlanGenerationStep
+[info]   - should integrate with AccommodationDiscoveryStep
+[info]   - should integrate with PlanFinalizationStep
+[info]   Data flow and transformation
+[info]   - should transform travel brief to itinerary ideas
+[info]   - should transform itinerary ideas to POI findings
+[info]   - should transform POI findings to proposed plan
+[info]   - should transform proposed plan to final plan
+[info]   WorkflowFactory integration
+[info]   - should create complete workflow with initial state
+[info]   - should create test workflow
+[info]   Realistic scenarios
+[info]   - should handle Paris travel scenario
+[info]   - should handle London travel scenario
+[info]   - should handle multiple travelers with different interests
+2025-11-28 19:39:54.170 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: test-workflow-complete
+2025-11-28 19:39:54.170 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: test-workflow-complete
+2025-11-28 19:39:54.170 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: test-workflow-complete
+2025-11-28 19:39:54.170 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: test-workflow-complete
+2025-11-28 19:39:54.170 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:54.170 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:54.170 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:54.170 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:54.170 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:54.170 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:54.170 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:54.170 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:54.171 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 3 days planned
+2025-11-28 19:39:54.171 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:54.171 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:54.171 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:54.171 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:54.171 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:54.171 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:54.171 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: test-workflow-complete
+2025-11-28 19:39:54.171 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: test-workflow-complete
+2025-11-28 19:39:54.171 [io-compute-0] INFO  i.g.l.tripper.logging.TripperLogger - Workflow completed successfully: test-workflow-complete
+2025-11-28 19:39:54.171 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: test-workflow-complete
+2025-11-28 19:39:54.171 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Starting travel planning workflow: test-workflow-complete
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Starting real composed workflow execution: test-workflow-complete
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Starting real workflow steps execution: test-workflow-complete
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 1: POI Discovery
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Discovery step
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - POI Discovery completed: 8 POIs found
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 2: POI Research
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real POI Research step
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - POI Research completed: 8 POIs researched
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 3: Travel Plan Generation
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Travel Plan Generation step
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Travel Plan Generation completed: 3 days planned
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 4: Accommodation Discovery
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Accommodation Discovery step
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Accommodation Discovery completed: 1 accommodations found
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Step 5: Plan Finalization
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Executing real Plan Finalization step
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Plan Finalization completed
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Real workflow steps completed: test-workflow-complete
+2025-11-28 19:39:54.172 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Real composed workflow completed: test-workflow-complete
+2025-11-28 19:39:54.173 [io-compute-9] INFO  i.g.l.tripper.logging.TripperLogger - Workflow completed successfully: test-workflow-complete

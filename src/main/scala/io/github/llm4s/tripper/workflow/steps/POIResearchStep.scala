@@ -3,7 +3,7 @@ package io.github.llm4s.tripper.workflow.steps
 import cats.effect.IO
 import io.github.llm4s.tripper.llm.ConfiguredClients
 import io.github.llm4s.tripper.logging.TripperLogger
-import io.github.llm4s.tripper.mcp.MCPToolRegistry
+import io.github.llm4s.tripper.mcp.{MCPToolRegistry, ToolRateLimiterConfig}
 import io.github.llm4s.tripper.workflow.TravelPlanningWorkflowContext.*
 
 import scala.concurrent.duration.*
@@ -55,7 +55,7 @@ object POIResearchStep {
     mcpToolRegistry: MCPToolRegistry
   ): WIO[State, POIResearchError, State] = {
     WIO.runIO[State] { (state: State) =>
-      executePOIResearchWithMCPToolsTimeout(state, clients, mcpToolRegistry)
+      executePOIResearchWithMCPTools(state, clients, mcpToolRegistry)
     }.handleEventWithError { (state, event) =>
       event match {
         case Event.AllPOIsResearched(poiFindings) =>
@@ -81,24 +81,6 @@ object POIResearchStep {
         TripperLogger.forWorkflow[IO].flatMap { logger =>
           logger.error(s"POI research step timed out or failed: ${error.getMessage}") *>
           IO.pure(Event.ErrorOccurred(s"POI research step failed: ${error.getMessage}"))
-        }
-      }
-  }
-
-  /**
-   * Execute the MCP-enhanced POI research process with timeout and error handling.
-   */
-  private def executePOIResearchWithMCPToolsTimeout(
-    state: State,
-    clients: ConfiguredClients,
-    mcpToolRegistry: MCPToolRegistry
-  ): IO[Event] = {
-    executePOIResearchWithMCPTools(state, clients, mcpToolRegistry)
-      .timeout(DEFAULT_STEP_TIMEOUT)
-      .handleErrorWith { error =>
-        TripperLogger.forWorkflow[IO].flatMap { logger =>
-          logger.error(s"MCP-enhanced POI research step timed out or failed: ${error.getMessage}") *>
-          IO.pure(Event.ErrorOccurred(s"MCP-enhanced POI research step failed: ${error.getMessage}"))
         }
       }
   }
@@ -153,8 +135,9 @@ object POIResearchStep {
         for {
           logger <- TripperLogger.forWorkflow[IO]
           _ <- logger.info(s"Starting MCP-enhanced POI research step for workflow ${state.workflowId} with ${pois.length} POIs and ${travelers.length} travelers")
+          toolRateLimiters <- ToolRateLimiterConfig.createDefaultToolLimiters
           
-          result <- POIResearchService.researchPOIsWithMCPTools(pois, travelers, clients, mcpToolRegistry)
+          result <- POIResearchService.researchPOIsWithMCPTools(pois, travelers, clients, mcpToolRegistry, toolRateLimiters)
           
           event <- result match {
             case Right(poiFindings) =>

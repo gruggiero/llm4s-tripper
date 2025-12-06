@@ -1,0 +1,4 @@
+[Info]   +-Com.Github.Docker-Java:Docker-Java-Api:3.4.2
+[Info]   +-Com.Github.Docker-Java:Docker-Java-Transport-Httpclient5:3.4.0
+[Info]   | +-Com.Github.Docker-Java:Docker-Java-Transport:3.4.0 (Evicted By: 3.4.2)
+[Info]   | +-Com.Github.Docker-Java:Docker-Java-Transport:3.4.2

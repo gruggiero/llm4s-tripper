@@ -1,48 +1,28 @@
+# docker-compose.yml
 version: '3.8'
 
 services:
-  # Real openbnb-airbnb MCP server for production/development
-  openbnb-airbnb:
-    image: mcp/openbnb-airbnb:latest
-    container_name: openbnb-airbnb-mcp
+  mcp-gateway:
+    image: docker/mcp-gateway:latest
     ports:
       - "9011:9011"
-    environment:
-      - MCP_SERVER_PORT=9011
-      - MCP_SERVER_HOST=0.0.0.0
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9011/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    restart: unless-stopped
-    networks:
-      - mcp-network
-    profiles:
-      - production
-      - development
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "/run/host-services/backend.sock:/run/host-services/backend.sock"
+    command:
+      - --verbose
+      - --transport=sse
+      - --secrets=docker-desktop:/run/secrets/mcp_secret
+      - --servers=brave,wikipedia-mcp,puppeteer,openbnb-airbnb,google-maps
+      - --tools=openbnb-airbnb:*
+      - --tools=brave_web_search
+      - --tools=wikipedia-mcp:*
+      - --tools=puppeteer:*
+      - --tools=google-maps:*
+      - --port=9011
+    secrets:
+      - mcp_secret
 
-  # Mock MCP server (for testing)
-  mock-mcp-server:
-    build:
-      context: ./docker/mock-mcp-server
-      dockerfile: Dockerfile
-    ports:
-      - "9012:9012"  # Changed port to avoid conflict with real server
-    healthcheck:
-      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 9012), timeout=5)"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    environment:
-      - PYTHONUNBUFFERED=1
-    networks:
-      - mcp-network
-    profiles:
-      - test
-
-networks:
-  mcp-network:
-    driver: bridge
+secrets:
+  mcp_secret:
+    file: ./.mcp.env

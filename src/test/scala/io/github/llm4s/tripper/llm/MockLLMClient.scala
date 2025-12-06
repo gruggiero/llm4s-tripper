@@ -1,7 +1,8 @@
 package io.github.llm4s.tripper.llm
 
-import org.llm4s.llmconnect.model.{Completion, AssistantMessage, ToolCall, Conversation, StreamedChunk, LLMError}
+import org.llm4s.llmconnect.model.{Completion, AssistantMessage, ToolCall, Conversation, StreamedChunk, CompletionOptions}
 import org.llm4s.llmconnect.LLMClient
+import org.llm4s.error.LLMError
 
 /**
  * Mock LLM client for testing purposes.
@@ -9,12 +10,16 @@ import org.llm4s.llmconnect.LLMClient
  */
 class MockLLMClient extends LLMClient {
   
+  override def getContextWindow(): Int = 128000
+  
+  override def getReserveCompletion(): Int = 4000
+  
   /**
-   * Mock completion that simulates tool calling behavior.
-   */
+    * Mock completion that simulates tool calling behavior.
+    */
   override def complete(
     conversation: Conversation, 
-    options: org.llm4s.llmconnect.model.CompletionOptions
+    options: CompletionOptions
   ): Either[LLMError, Completion] = {
     
     // Check if tools are available and simulate tool calling
@@ -30,6 +35,8 @@ class MockLLMClient extends LLMClient {
       Right(Completion(
         id = "mock-completion-id",
         created = System.currentTimeMillis(),
+        content = "I'll search for accommodations using the available tools.",
+        model = "gpt-4",
         message = AssistantMessage(
           "I'll search for accommodations using the available tools.",
           toolCalls
@@ -38,10 +45,7 @@ class MockLLMClient extends LLMClient {
       ))
     } else {
       // No tools available, return mock accommodation data
-      Right(Completion(
-        id = "mock-completion-id",
-        created = System.currentTimeMillis(),
-        message = AssistantMessage("""```json
+      val mockJson = """```json
 [
   {
     "accommodationType": "Hotel",
@@ -50,7 +54,13 @@ class MockLLMClient extends LLMClient {
     "priceRange": "$100-$150/night"
   }
 ]
-```"""),
+```"""
+      Right(Completion(
+        id = "mock-completion-id",
+        created = System.currentTimeMillis(),
+        content = mockJson,
+        model = "gpt-4",
+        message = AssistantMessage(mockJson),
         usage = None
       ))
     }
@@ -61,7 +71,7 @@ class MockLLMClient extends LLMClient {
    */
   override def streamComplete(
     conversation: Conversation,
-    options: org.llm4s.llmconnect.model.CompletionOptions,
+    options: CompletionOptions,
     onChunk: StreamedChunk => Unit
   ): Either[LLMError, Completion] = {
     complete(conversation, options)
